@@ -1,0 +1,29 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+packages/
+*.nupkg
+
+# Gizli ayarlar (API anahtarı, bağlantı dizesi) - ASLA yüklenmez
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+
+# SQLite veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+
+# DevExpress lisans dosyaları
+licenses.licx

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DonanimSatis.BLL\DonanimSatis.BLL.csproj" />
+    <ProjectReference Include="..\DonanimSatis.DAL\DonanimSatis.DAL.csproj" />
+    <ProjectReference Include="..\DonanimSatis.Entities\DonanimSatis.Entities.csproj" />
+  </ItemGroup>
+
+</Project>
