@@ -25,7 +25,7 @@ Bu dosya, projeyi geliştiren yapay zeka asistanı (Claude Code) için bağlam n
 
 Pazartesi, 21 Aralık 2026. Plan:
 - Çar (16 Ara): iskelet + Entities ✅
-- Per: DbContext (SQLite), örnek veri (seed), generic Repository, BLL servisleri, UyumlulukServisi. Akşam DevExpress kurulumu.
+- Per (17 Ara): DbContext (SQLite), örnek veri (seed), generic Repository, BLL servisleri, UyumlulukServisi ✅ (yazıldı; AnaForm geçici test ekranı). Akşam DevExpress kurulumu.
 - Cum: DevExpress arayüz: giriş formu, RibbonForm ana form, Ürünler / Müşteriler / Satış-Sepet / Satış Geçmişi ekranları.
 - Cmt: Yapay zeka özellikleri, Excel/PDF dışa aktarma, hata düzeltme.
 - Paz: README, rapor, sunum, demo provası.
@@ -54,7 +54,21 @@ Pazartesi, 21 Aralık 2026. Plan:
 - Enum'ları okunabilirlik için string olarak sakla (`HasConversion<string>()`).
 - Migration yerine başlangıçta `Database.EnsureCreated()` + seed veri (gerçekçi ~30 ürün: AM5/LGA1700 işlemciler,
   uyumlu anakartlar, DDR4/DDR5 RAM, RTX/RX kartlar, PSU'lar; birkaç müşteri ve yorum; admin kullanıcı).
-- Şifreler SHA256 ile hash'lenir.
+- Şifreler SHA256 ile hash'lenir (`DAL/Yardimcilar/SifreHasher`). Örnek kullanıcılar: admin/admin123, satis/satis123.
+- Repository her işlemde yeni, kısa ömürlü DbContext açar; okumalar AsNoTracking.
+  Yazma işlemlerinde ilişkiler navigation ile değil **Id ile** verilir (MarkaId, UrunId...).
+- `EnsureCreated` kullanıldığı için entity'lerde değişiklik yapılırsa `bin/Debug/.../DonanimSatis.db` silinmeli
+  (uygulama açılışta yeniden oluşturur).
+- Ayarlar: `DAL/Ayarlar/UygulamaAyarlari` → `DonanimSatis.UI/appsettings.json` (gitignore'da).
+  Şablon: `appsettings.example.json`.
+
+## Mevcut BLL yapısı
+
+- `BaseServis<T>` (abstract, Template Method: Ekle/Guncelle → abstract `Dogrula` → Repo; DbUpdateException → ValidationException)
+- `MarkaServisi`, `MusteriServisi`, `UrunServisi` (Ara, TipeGoreGetir<T>), `KullaniciServisi` (GirisYap, KullaniciEkle), `YorumServisi`
+- `SatisServisi.SatisYap(musteriId, Sepet)` — transaction ile stok düşer; `Oturum.AktifKullanici` gerekir
+- `Modeller/Sepet`, `SepetKalemi`; `UyumlulukServisi.Kontrol(IEnumerable<Urun>)` → `UyumlulukSonucu`
+- `UygulamaBaslatici.Baslat()` (Program.cs açılışta çağırır)
 
 ## Yapay zeka özellikleri
 

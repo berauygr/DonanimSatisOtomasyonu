@@ -8,6 +8,13 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <!-- Gizli ayar dosyası (GitHub'a gitmez) varsa çalıştırma klasörüne kopyalansın -->
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DonanimSatis.BLL\DonanimSatis.BLL.csproj" />
     <ProjectReference Include="..\DonanimSatis.DAL\DonanimSatis.DAL.csproj" />
