@@ -12,7 +12,7 @@ public class YorumServisi : BaseServis<Yorum>
     public YorumServisi(IRepository<Yorum> repo) : base(repo) { }
 
     public override List<Yorum> Listele() =>
-        Repo.GetirHepsi(null, y => y.Urun, y => y.Musteri)
+        Repo.GetirHepsi(null, y => y.Urun.Marka, y => y.Musteri)
             .OrderByDescending(y => y.OlusturmaTarihi)
             .ToList();
 

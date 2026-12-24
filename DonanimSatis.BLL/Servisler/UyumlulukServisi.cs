@@ -3,6 +3,8 @@ using DonanimSatis.Entities.Concrete;
 
 namespace DonanimSatis.BLL.Servisler;
 
+public enum IsiSeviyesi { Yok, Dusuk, Orta, Yuksek }
+
 /// <summary>Uyumluluk kontrolünün sonucu.</summary>
 public class UyumlulukSonucu
 {
@@ -11,6 +13,16 @@ public class UyumlulukSonucu
     public List<string> EksikParcalar { get; } = new();
 
     public int ToplamGucWatt { get; internal set; }
+
+    /// <summary>Güç kaynağında %30 pay bırakınca önerilen en düşük watt.</summary>
+    public int GerekenPsuWatt { get; internal set; }
+
+    /// <summary>Isı yükü: işlemci TDP + ekran kartı TDP (soğutulması gereken ana kaynaklar).</summary>
+    public int IsiYukuWatt { get; internal set; }
+
+    public IsiSeviyesi IsiSeviyesi { get; internal set; }
+
+    public List<string> SogutmaOnerileri { get; } = new();
 
     public bool UyumluMu => Hatalar.Count == 0;
 
@@ -30,6 +42,8 @@ public class UyumlulukSonucu
             sb.AppendLine("Eksik parçalar: " + string.Join(", ", EksikParcalar));
 
         sb.AppendLine($"Tahmini güç tüketimi: {ToplamGucWatt} W");
+        if (IsiYukuWatt > 0)
+            sb.AppendLine($"Isı yükü: {IsiYukuWatt} W ({IsiSeviyesi})");
         return sb.ToString();
     }
 }
@@ -42,6 +56,16 @@ public class UyumlulukServisi
 {
     /// <summary>Güç kaynağında bırakılacak pay: toplam tüketimin %30 fazlası.</summary>
     private const double GucPayi = 1.3;
+
+    /// <summary>Isı seviyesi sınırları (W).</summary>
+    public const int DusukIsiSiniri = 200;
+    public const int YuksekIsiSiniri = 400;
+
+    /// <summary>Bu TDP'nin üstündeki işlemcilere kutu fanı yetmez.</summary>
+    private const int KutuFaniSiniri = 105;
+
+    /// <summary>Güç kaynağı seçilmeden işlemci/ekran kartı takılınca verilen uyarı (sanal kasada ayrıca ele alınır).</summary>
+    public const string GucKaynagiYokUyarisi = "Sistemde güç kaynağı yok; mevcut güç kaynağının yeterli olduğundan emin olun.";
 
     public UyumlulukSonucu Kontrol(IEnumerable<Urun> parcalar)
     {
@@ -87,10 +111,11 @@ public class UyumlulukServisi
 
         // 3) Güç hesabı: her parça kendi tüketimini bilir (çok biçimlilik)
         sonuc.ToplamGucWatt = liste.Sum(p => p.GucTuketimiWatt);
+        sonuc.GerekenPsuWatt = (int)Math.Ceiling(sonuc.ToplamGucWatt * GucPayi);
 
         if (guc != null)
         {
-            var gerekenWatt = (int)Math.Ceiling(sonuc.ToplamGucWatt * GucPayi);
+            var gerekenWatt = sonuc.GerekenPsuWatt;
             if (guc.Watt < gerekenWatt)
                 sonuc.Hatalar.Add($"Güç kaynağı yetersiz: sistem yaklaşık {sonuc.ToplamGucWatt} W çekiyor, " +
                                   $"en az {gerekenWatt} W önerilir (seçilen: {guc.Watt} W).");
@@ -100,7 +125,7 @@ public class UyumlulukServisi
         }
         else if (islemci != null || ekranKartlari.Count > 0)
         {
-            sonuc.Uyarilar.Add("Sistemde güç kaynağı yok; mevcut güç kaynağının yeterli olduğundan emin olun.");
+            sonuc.Uyarilar.Add(GucKaynagiYokUyarisi);
         }
 
         // 4) Tam sistem için eksik parçalar (bilgi amaçlı)
@@ -114,6 +139,43 @@ public class UyumlulukServisi
         if (ekranKartlari.Count == 0 && islemci is { DahiliGrafikVar: false })
             sonuc.Uyarilar.Add($"{islemci} dahili grafik içermiyor; ekran kartı olmadan görüntü alınamaz.");
 
+        // 6) Isı yükü ve soğutma önerisi (gerçek sıcaklık değil, TDP'ye dayalı tahmin)
+        IsiYukuHesapla(sonuc, islemci, ekranKartlari);
+
         return sonuc;
+    }
+
+    private static void IsiYukuHesapla(UyumlulukSonucu sonuc, Islemci islemci, List<EkranKarti> ekranKartlari)
+    {
+        var islemciTdp = islemci?.TDP ?? 0;
+        sonuc.IsiYukuWatt = islemciTdp + ekranKartlari.Sum(k => k.TDP);
+
+        sonuc.IsiSeviyesi = sonuc.IsiYukuWatt switch
+        {
+            0 => IsiSeviyesi.Yok,
+            < DusukIsiSiniri => IsiSeviyesi.Dusuk,
+            <= YuksekIsiSiniri => IsiSeviyesi.Orta,
+            _ => IsiSeviyesi.Yuksek
+        };
+
+        if (islemci != null)
+        {
+            sonuc.SogutmaOnerileri.Add(islemciTdp <= KutuFaniSiniri
+                ? $"{islemciTdp} W işlemci: kutu fanı yeterli."
+                : $"{islemciTdp} W işlemci: kule tipi hava soğutucu veya 240 mm sıvı soğutma önerilir.");
+        }
+
+        switch (sonuc.IsiSeviyesi)
+        {
+            case IsiSeviyesi.Dusuk:
+                sonuc.SogutmaOnerileri.Add("1 arka egzoz fanı yeterli.");
+                break;
+            case IsiSeviyesi.Orta:
+                sonuc.SogutmaOnerileri.Add("1 ön emiş + 1 arka egzoz fanı yeterli.");
+                break;
+            case IsiSeviyesi.Yuksek:
+                sonuc.SogutmaOnerileri.Add("Yüksek ısı yükü: en az 3 kasa fanı (2 ön emiş + 1 arka egzoz) önerilir.");
+                break;
+        }
     }
 }

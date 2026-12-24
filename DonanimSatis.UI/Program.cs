@@ -1,4 +1,8 @@
+using System.Globalization;
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
 using DonanimSatis.BLL;
+using DonanimSatis.UI.Tema;
 
 namespace DonanimSatis.UI;
 
@@ -9,18 +13,44 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
+        // Para ve tarih biçimleri her bilgisayarda Türkçe görünsün (1.234 ₺, 24.12.2026)
+        var turkce = new CultureInfo("tr-TR");
+        CultureInfo.DefaultThreadCurrentCulture = turkce;
+        CultureInfo.DefaultThreadCurrentUICulture = turkce;
+        Thread.CurrentThread.CurrentCulture = turkce;
+        Thread.CurrentThread.CurrentUICulture = turkce;
+
+        // DevExpress görünümü: Windows 11 tarzı WXI teması ve Segoe UI yazı tipi
+        WindowsFormsSettings.DefaultFont = Fontlar.Normal;
+        WindowsFormsSettings.EnableFormSkins();
+        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
         try
         {
-            // Veritabanı yoksa oluşturur ve örnek verilerle doldurur
+            // Veritabanı yoksa (veya tablo yapısı değiştiyse) oluşturur ve örnek verilerle doldurur
             UygulamaBaslatici.Baslat();
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Veritabanı başlatılamadı:\n\n" + (ex.InnerException?.Message ?? ex.Message),
+            XtraMessageBox.Show("Veritabanı başlatılamadı:\n\n" + (ex.InnerException?.Message ?? ex.Message),
                 "Başlatma Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
-        Application.Run(new AnaForm());
+        // Kullanıcı "Çıkış" derse giriş ekranına geri dönülür
+        while (true)
+        {
+            using (var giris = new GirisForm())
+            {
+                if (giris.ShowDialog() != DialogResult.OK)
+                    return;
+            }
+
+            var anaForm = new AnaForm();
+            Application.Run(anaForm);
+
+            if (!anaForm.OturumKapatildi)
+                return;
+        }
     }
 }

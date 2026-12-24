@@ -1,116 +1,274 @@
-using DonanimSatis.BLL.Exceptions;
+using System.ComponentModel;
+using DevExpress.Utils.Svg;
+using DevExpress.XtraBars.FluentDesignSystem;
+using DevExpress.XtraBars.Navigation;
+using DevExpress.XtraEditors;
 using DonanimSatis.BLL.Servisler;
-using DonanimSatis.Entities.Concrete;
+using DonanimSatis.UI.Sayfalar;
+using DonanimSatis.UI.Tema;
 
 namespace DonanimSatis.UI;
 
 /// <summary>
-/// GEÇİCİ test formu: veri ve iş katmanının çalıştığını gösterir.
-/// Cuma günü DevExpress RibbonForm ile değiştirilecek.
+/// Uygulamanın ana penceresi (DevExpress FluentDesignForm).
+/// Solda koyu menü (AccordionControl), sağda seçilen sayfa gösterilir.
+/// Sayfalar ilk açıldıklarında oluşturulur ve sonra tekrar kullanılır.
 /// </summary>
-public class AnaForm : Form
+public class AnaForm : FluentDesignForm
 {
-    private readonly UrunServisi _urunServisi = new();
-    private readonly MusteriServisi _musteriServisi = new();
-    private readonly SatisServisi _satisServisi = new();
-    private readonly UyumlulukServisi _uyumlulukServisi = new();
+    private readonly IContainer _bilesenler = new Container();
+    private readonly Dictionary<SayfaTuru, SayfaBase> _acikSayfalar = new();
+    private readonly Dictionary<SayfaTuru, AccordionControlElement> _menuOgeleri = new();
 
-    private readonly Label _lblDurum;
-    private readonly DataGridView _grid;
+    private FluentDesignFormControl _baslikCubugu;
+    private FluentFormDefaultManager _cubukYoneticisi;
+    private FluentDesignFormContainer _icerik;
+    private AccordionControl _menu;
+
+    /// <summary>Kullanıcı "Çıkış" dediyse true olur; Program giriş ekranını yeniden açar.</summary>
+    public bool OturumKapatildi { get; private set; }
 
     public AnaForm()
     {
-        Text = "Donanım Satış Otomasyonu - Katman Testi";
-        Width = 1200;
-        Height = 700;
+        ArayuzuOlustur();
+        Load += (_, _) => SayfaAc(SayfaTuru.OzetPaneli);
+    }
+
+    // ------------------------------------------------------------------ Kurulum
+
+    private void ArayuzuOlustur()
+    {
+        SuspendLayout();
+
+        Text = "YONGA · Donanım Satış Otomasyonu";
+        ClientSize = new Size(1280, 800);
+        MinimumSize = new Size(1100, 700);
         StartPosition = FormStartPosition.CenterScreen;
-        Font = new Font("Segoe UI", 9.5f);
 
-        _lblDurum = new Label { Dock = DockStyle.Top, Height = 40, Padding = new Padding(10, 10, 0, 0) };
+        _cubukYoneticisi = new FluentFormDefaultManager(_bilesenler);
+        _baslikCubugu = new FluentDesignFormControl();
+        _icerik = new FluentDesignFormContainer { Dock = DockStyle.Fill };
 
-        var btnUyumluluk = new Button
-        {
-            Text = "Örnek uyumluluk testi",
-            Dock = DockStyle.Bottom,
-            Height = 40
-        };
-        btnUyumluluk.Click += BtnUyumluluk_Click;
+        ((ISupportInitialize)_cubukYoneticisi).BeginInit();
+        ((ISupportInitialize)_baslikCubugu).BeginInit();
 
-        _grid = new DataGridView
+        _cubukYoneticisi.Form = this;
+        _baslikCubugu.FluentDesignForm = this;
+        _baslikCubugu.Manager = _cubukYoneticisi;
+
+        var solPanel = SolPanelOlustur();
+
+        // Dock sırası: en son eklenen önce yerleşir (başlık çubuğu → sol menü → içerik)
+        Controls.Add(_icerik);
+        Controls.Add(solPanel);
+        Controls.Add(_baslikCubugu);
+        FluentDesignFormControl = _baslikCubugu;
+
+        ((ISupportInitialize)_baslikCubugu).EndInit();
+        ((ISupportInitialize)_cubukYoneticisi).EndInit();
+
+        ResumeLayout(false);
+        PerformLayout();
+    }
+
+    private Control SolPanelOlustur()
+    {
+        var sol = new Panel { Dock = DockStyle.Left, Width = 240, BackColor = Renkler.Lacivert };
+
+        _menu = new AccordionControl
         {
             Dock = DockStyle.Fill,
-            ReadOnly = true,
-            AllowUserToAddRows = false,
-            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells,
-            SelectionMode = DataGridViewSelectionMode.FullRowSelect
+            AllowItemSelection = true,
+            ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Touch // kaydırma çubuğu yer kaplamasın (sağdaki beyaz şerit)
+        };
+        // Menüye ayrı, koyu bir tema: seçili öğe koyu zeminde açık renkli görünür.
+        // (WXI'nin koyu paletini kullanmıyoruz; palet tüm uygulamaya yayılıyordu.)
+        _menu.LookAndFeel.UseDefaultLookAndFeel = false;
+        _menu.LookAndFeel.SetSkinStyle(DevExpress.LookAndFeel.SkinStyle.Office2019Black);
+        _menu.Appearance.AccordionControl.BackColor = Renkler.Lacivert;
+        _menu.Appearance.Group.Normal.ForeColor = Renkler.MenuGrup;
+        _menu.Appearance.Group.Normal.Font = Fontlar.KucukKalin;
+        _menu.Appearance.Item.Normal.ForeColor = Renkler.MenuYazi;
+        _menu.Appearance.Item.Normal.Font = Fontlar.Menu;
+        _menu.Appearance.Item.Hovered.ForeColor = Color.White;
+        _menu.Appearance.Item.Hovered.Font = Fontlar.Menu;
+        _menu.Appearance.Item.Pressed.ForeColor = Color.White;
+        _menu.Appearance.Item.Pressed.Font = new Font("Segoe UI Semibold", 10.75f);
+        _menu.Appearance.Item.Hovered.BackColor = Renkler.LacivertAcik;
+        _menu.Appearance.Item.Pressed.BackColor = Renkler.LacivertAcik;
+
+        MenuyuDoldur();
+        _menu.ElementClick += (_, e) =>
+        {
+            if (e.Element.Tag is SayfaTuru tur)
+                SayfaAc(tur);
         };
 
-        Controls.Add(_grid);
-        Controls.Add(btnUyumluluk);
-        Controls.Add(_lblDurum);
-
-        Load += (_, _) => VerileriYukle();
+        sol.Controls.Add(_menu);
+        sol.Controls.Add(MarkaSeridiOlustur());
+        sol.Controls.Add(KullaniciSeridiOlustur());
+        return sol;
     }
 
-    private void VerileriYukle()
+    private void MenuyuDoldur()
     {
-        try
-        {
-            var urunler = _urunServisi.Listele();
+        var magaza = MenuGrubu("MAĞAZA");
+        MenuOgesi(magaza, SayfaTuru.OzetPaneli, "Özet Paneli", SvgIkonlar.Panel());
+        MenuOgesi(magaza, SayfaTuru.Urunler, "Ürünler", SvgIkonlar.Cip());
+        MenuOgesi(magaza, SayfaTuru.Karsilastir, "Karşılaştır", SvgIkonlar.Karsilastir());
+        MenuOgesi(magaza, SayfaTuru.SanalKasa, "Sanal Kasa", SvgIkonlar.Kasa());
+        MenuOgesi(magaza, SayfaTuru.Musteriler, "Müşteriler", SvgIkonlar.Musteri());
+        MenuOgesi(magaza, SayfaTuru.SatisGecmisi, "Satış Geçmişi", SvgIkonlar.Fis());
 
-            // Çok biçimlilik: her ürün kendi KategoriAdi ve OzellikOzeti() sonucunu üretir
-            _grid.DataSource = urunler.Select(u => new
-            {
-                Kategori = u.KategoriAdi,
-                Marka = u.Marka?.Ad,
-                u.Ad,
-                Fiyat = u.Fiyat.ToString("N0") + " ₺",
-                u.Stok,
-                Ozellikler = u.OzellikOzeti()
-            }).ToList();
+        var yapayZeka = MenuGrubu("YAPAY ZEKA");
+        MenuOgesi(yapayZeka, SayfaTuru.CekirdekZeka, "Çekirdek Zekâ", SvgIkonlar.CekirdekZeka());
+        MenuOgesi(yapayZeka, SayfaTuru.YorumAnalizi, "Yorum Analizi", SvgIkonlar.Yorum());
 
-            _lblDurum.Text = $"Veritabanı hazır: {urunler.Count} ürün, " +
-                             $"{_musteriServisi.Listele().Count} müşteri, " +
-                             $"{_satisServisi.Listele().Count} satış.";
-        }
-        catch (Exception ex)
+        // Rol yetkisi: yönetim bölümünü sadece admin görür
+        if (Oturum.AdminMi)
         {
-            MessageBox.Show("Veriler yüklenemedi:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            var yonetim = MenuGrubu("YÖNETİM");
+            MenuOgesi(yonetim, SayfaTuru.Kullanicilar, "Kullanıcılar", SvgIkonlar.Kullanicilar());
         }
+
+        // Öğeler eklendikten sonra tüm grupları açık göster
+        foreach (AccordionControlElement grup in _menu.Elements)
+            grup.Expanded = true;
     }
 
-    /// <summary>
-    /// Bilerek uyumsuz bir sistem kurar: AM5 işlemci + LGA1700 DDR4 anakart + DDR5 RAM + 550 W PSU + RTX 5070.
-    /// </summary>
-    private void BtnUyumluluk_Click(object sender, EventArgs e)
+    private AccordionControlElement MenuGrubu(string baslik)
     {
-        try
-        {
-            var urunler = _urunServisi.Listele();
-            Urun Bul(string ad) => urunler.First(u => u.Ad.Contains(ad));
+        var grup = new AccordionControlElement { Text = baslik, Style = ElementStyle.Group, Expanded = true };
+        _menu.Elements.Add(grup);
+        return grup;
+    }
 
-            var parcalar = new List<Urun>
-            {
-                Bul("Ryzen 5 7600"),
-                Bul("PRO B760M-A"),
-                Bul("FURY Beast 32GB"),
-                Bul("CV550"),
-                Bul("RTX 5070")
-            };
+    private void MenuOgesi(AccordionControlElement grup, SayfaTuru tur, string metin, SvgImage ikon)
+    {
+        var oge = new AccordionControlElement { Text = metin, Style = ElementStyle.Item, Tag = tur };
+        oge.ImageOptions.SvgImage = ikon;
+        oge.ImageOptions.SvgImageSize = new Size(20, 20);
+        grup.Elements.Add(oge);
+        _menuOgeleri[tur] = oge;
+    }
 
-            var sonuc = _uyumlulukServisi.Kontrol(parcalar);
-            var liste = string.Join("\n", parcalar.Select(p => "- " + p));
+    private Control MarkaSeridiOlustur()
+    {
+        var serit = new Panel { Dock = DockStyle.Top, Height = 68, BackColor = Renkler.Lacivert };
 
-            MessageBox.Show($"Test edilen parçalar:\n{liste}\n\n{sonuc}", "Uyumluluk Testi",
-                MessageBoxButtons.OK, sonuc.UyumluMu ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-        }
-        catch (ValidationException ex)
+        var logo = new SvgImageBox { SvgImage = SvgIkonlar.Logo, SizeMode = SvgImageSizeMode.Zoom, Size = new Size(32, 32), Location = new Point(16, 18), BackColor = Renkler.Lacivert };
+
+        var marka = new LabelControl { Text = "YONGA", Location = new Point(56, 14) };
+        marka.Appearance.Font = new Font("Segoe UI Semibold", 14f);
+        marka.Appearance.ForeColor = Color.White;
+
+        var altYazi = new LabelControl { Text = "Donanım && Sistem", Location = new Point(57, 40) };
+        altYazi.Appearance.Font = Fontlar.Kucuk;
+        altYazi.Appearance.ForeColor = Renkler.MenuGrup;
+
+        serit.Controls.AddRange(new Control[] { logo, marka, altYazi });
+        return serit;
+    }
+
+    private Control KullaniciSeridiOlustur()
+    {
+        var kullanici = Oturum.AktifKullanici;
+        var serit = new Panel { Dock = DockStyle.Bottom, Height = 64, BackColor = Renkler.Lacivert };
+        serit.Paint += (_, e) =>
         {
-            MessageBox.Show(ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-        catch (Exception ex)
+            using var kalem = new Pen(Renkler.LacivertCizgi);
+            e.Graphics.DrawLine(kalem, 0, 0, serit.Width, 0);
+        };
+
+        var avatar = new LabelControl
         {
-            MessageBox.Show("Beklenmeyen hata:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Text = Bicim.BasHarfler(kullanici?.AdSoyad),
+            AutoSizeMode = LabelAutoSizeMode.None,
+            Size = new Size(34, 34),
+            Location = new Point(14, 15)
+        };
+        avatar.Appearance.Font = Fontlar.Kalin;
+        avatar.Appearance.BackColor = Oturum.AdminMi ? Renkler.Turkuaz : Renkler.Yesil;
+        avatar.Appearance.ForeColor = Renkler.Lacivert;
+        avatar.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+        avatar.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+
+        var ad = new LabelControl { Text = kullanici?.AdSoyad ?? "", Location = new Point(58, 14) };
+        ad.Appearance.Font = Fontlar.Kalin;
+        ad.Appearance.ForeColor = Color.White;
+
+        var rol = new LabelControl { Text = Oturum.AdminMi ? "Yönetici" : "Satış personeli", Location = new Point(58, 34) };
+        rol.Appearance.Font = Fontlar.Kucuk;
+        rol.Appearance.ForeColor = Renkler.MenuGrup;
+
+        var cikis = new SimpleButton
+        {
+            Size = new Size(34, 34),
+            Location = new Point(194, 15),
+            Cursor = Cursors.Hand,
+            PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light,
+            ToolTip = "Oturumu kapat"
+        };
+        cikis.ImageOptions.SvgImage = SvgIkonlar.Cikis();
+        cikis.ImageOptions.SvgImageSize = new Size(18, 18);
+        cikis.Click += (_, _) => OturumuKapat();
+
+        serit.Controls.AddRange(new Control[] { avatar, ad, rol, cikis });
+        return serit;
+    }
+
+    // ------------------------------------------------------------------ Gezinme
+
+    /// <summary>İstenen sayfayı gösterir; ilk kez açılıyorsa oluşturur.</summary>
+    public void SayfaAc(SayfaTuru tur)
+    {
+        if (!_acikSayfalar.TryGetValue(tur, out var sayfa))
+        {
+            sayfa = SayfaOlustur(tur);
+            sayfa.SayfaAcIstendi += (_, hedef) => SayfaAc(hedef);
+            _acikSayfalar[tur] = sayfa;
+            _icerik.Controls.Add(sayfa);
         }
+
+        foreach (var diger in _acikSayfalar.Values)
+            diger.Visible = diger == sayfa;
+
+        sayfa.Yenile();
+        Text = $"YONGA · {sayfa.Baslik}";
+
+        if (_menuOgeleri.TryGetValue(tur, out var oge))
+            _menu.SelectedElement = oge;
+    }
+
+    /// <summary>Fabrika metodu: her sayfa türü için ilgili sayfa nesnesini üretir.</summary>
+    private static SayfaBase SayfaOlustur(SayfaTuru tur) => tur switch
+    {
+        SayfaTuru.OzetPaneli => new OzetPaneliSayfasi(),
+        SayfaTuru.Urunler => new UrunlerSayfasi(),
+        SayfaTuru.Karsilastir => new YakindaSayfasi("Karşılaştır", "Aynı kategoriden en fazla üç ürünü yan yana karşılaştırma; Çekirdek Zekâ kime uygun olduğunu yorumlar.", SvgIkonlar.Karsilastir(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.SanalKasa => new SanalKasaSayfasi(),
+        SayfaTuru.Musteriler => new YakindaSayfasi("Müşteriler", "Müşteri kayıtları ve müşteriye özel Çekirdek Zekâ önerileri.", SvgIkonlar.Musteri(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.SatisGecmisi => new YakindaSayfasi("Satış Geçmişi", "Yapılan satışlar, ayrıntıları ve PDF fatura.", SvgIkonlar.Fis(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.CekirdekZeka => new CekirdekZekaSayfasi(),
+        SayfaTuru.YorumAnalizi => new YakindaSayfasi("Yorum Analizi", "Müşteri yorumlarının yapay zeka ile duygu analizi ve özetlenmesi.", SvgIkonlar.Yorum(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.Kullanicilar => new YakindaSayfasi("Kullanıcılar", "Personel hesapları ve rolleri (sadece yönetici).", SvgIkonlar.Kullanicilar(SvgIkonlar.KoyuRenk)),
+        _ => throw new ArgumentOutOfRangeException(nameof(tur))
+    };
+
+    private void OturumuKapat()
+    {
+        if (!Mesaj.Onay("Oturumu kapatmak istiyor musun?", "Çıkış"))
+            return;
+
+        Oturum.Kapat();
+        OturumKapatildi = true;
+        Close();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _bilesenler.Dispose();
+        base.Dispose(disposing);
     }
 }

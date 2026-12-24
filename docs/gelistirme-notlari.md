@@ -23,3 +23,70 @@ Raporun "Karşılaşılan zorluklar ve çözümler" bölümü için tutulan notl
 - **Satış ve stok tutarlılığı:** Satış kaydı ile stok düşme işlemi tek bir transaction içinde yapılıyor;
   biri başarısız olursa ikisi de geri alınıyor.
 - **Şifre güvenliği:** Şifreler düz metin yerine SHA256 hash olarak saklanıyor.
+
+## Tablo yapısı değişince eski veritabanının kalması
+
+**Sorun:** Migration yerine `EnsureCreated()` kullanıyoruz. Bu metot veritabanı dosyası zaten varsa hiçbir şey yapmaz;
+entity'ye yeni bir alan (ör. `Musteri.PerakendeMi`) eklenince eski dosyada o sütun olmadığı için uygulama hata veriyordu
+ve her seferinde `.db` dosyasını elle silmek gerekiyordu.
+
+**Çözüm:** SQLite dosyasının başlığındaki `user_version` alanına bir şema sürümü yazdık (`PRAGMA user_version`).
+Açılışta bu sayı koddaki `SemaSurumu` sabitiyle karşılaştırılıyor; farklıysa eski dosya silinip yeniden oluşturuluyor
+ve örnek veriler tekrar yükleniyor. Windows'ta açık bağlantı dosyayı kilitlediği için silmeden önce
+`SqliteConnection.ClearAllPools()` çağrılıyor. (Gerçek bir üründe bunun yerine EF Core migration kullanılmalı; veri kaybolmaz.)
+
+## Her ürün türü için ayrı form yazmamak
+
+**Sorun:** Altı ürün türünün (işlemci, ekran kartı...) her birinin farklı alanları var. Her tür için ayrı ekleme formu
+yazmak hem uzun hem de yeni tür eklenince bakımı zor olurdu.
+
+**Çözüm:** Entity'lerdeki türe özel property'lere `[Display(Name = "Çekirdek sayısı", Order = 2)]` etiketi koyduk.
+`UrunForm`, seçilen türün property'lerini yansıma (reflection) ile okuyup her biri için türüne uygun düzenleyiciyi
+(metin, sayı, onay kutusu, açılır liste) kendisi üretiyor. Yeni ürün nesnesi de `Activator.CreateInstance` ile oluşturuluyor.
+
+## Sanal kasa çiziminin dinamik olması
+
+**Sorun:** Kasa çizimindeki yazılar (takılı parçanın adı, fiyatı, uyum rozetleri) kasanın durumuna göre değişmeli,
+yuvalar da tıklanabilmeli.
+
+**Çözüm:** SVG'yi sabit bir dosya olarak değil, kasanın o anki durumundan metin olarak üretiyoruz (`KasaSvg`) ve her
+değişimde DevExpress `SvgImageBox`'a yeniden veriyoruz. Her yuvanın üstüne `id="yuva-Islemci"` gibi görünmez bir dikdörtgen
+koyduk; `ItemClick` olayında tıklanan öğenin id'sinden hangi yuvaya tıklandığı anlaşılıyor.
+
+## Sol menüyü koyu yapınca bütün uygulamanın kararması
+
+**Sorun:** Sol menüyü (AccordionControl) koyu göstermek için menünün temasına WXI'nin "Darkness" paletini verdik.
+Palet temaya ait ortak bir ayar olduğu için tablo, butonlar ve galeri de koyulaştı; bazı yazılar okunmaz oldu.
+Ayrıca sanal kasa çizimindeki beyaz kartlar koyu görünüyordu: DevExpress SVG motoru tam beyaz (#FFFFFF) gibi
+"standart" renkleri temanın paletine göre yeniden boyuyor.
+
+**Çözüm:** Menüye WXI'nin paleti yerine ayrı bir koyu tema (Office 2019 Black) verdik; ana tema etkilenmiyor.
+SVG'de tam beyaz yerine neredeyse beyaz (#FEFEFE) kullandık, böylece renk temadan bağımsız kaldı.
+
+## Yapay zekanın olmayan ürün veya uyumsuz sistem önermesi
+
+**Sorun:** Dil modelleri bazen listede olmayan bir ürün uydurabiliyor veya birbiriyle uyumsuz parçalar (farklı soket,
+yetersiz güç kaynağı) önerebiliyor. Bu öneriyle satış yapılırsa müşteri çalışmayan bir sistem alır.
+
+**Çözüm:** Modelden serbest metin yerine sadece stoktaki ürünlerin Id'lerini içeren bir JSON istiyoruz. Gelen Id'ler
+veritabanındaki gerçek ürünlere çevriliyor (listede olmayan Id atılıyor) ve kural tabanlı `UyumlulukServisi`'nden geçiriliyor.
+Sorun bulunursa hatalar modele geri gönderilip bir kez daha düzeltmesi isteniyor; yine geçmezse ekranda uyarı olarak
+gösteriliyor. Yani yapay zeka öneriyor, son sözü kod söylüyor.
+
+## Yapay zekanın geç cevap vermesi (zaman aşımı)
+
+**Sorun:** Yeni Gemini modelleri cevap vermeden önce "düşünme" adımı yapıyor. Özellikle kurallı sistem önerisinde
+bu adım uzayınca istek zaman aşımına uğradı ("Gemini zamanında cevap vermedi").
+
+**Çözüm:** İstekte düşünme seviyesini en düşüğe çektik (`thinkingConfig`: Gemini 3 modellerinde `thinkingLevel = low`).
+Mağaza asistanı için derin düşünme gerekmiyor; cevap çok daha hızlı geliyor. Bir model bu ayarı tanımazsa istek
+ayarsız olarak otomatik tekrar gönderiliyor. Zaman aşımı süresini de 120 saniyeye çıkardık.
+
+## Google sunucularının yoğun olması (503 hatası)
+
+**Sorun:** Bazen Gemini "Bu model şu anda çok yoğun" (HTTP 503) cevabı veriyor. Hata bizim kodumuzdan değil, geçici bir durum;
+ama kullanıcı her seferinde elle tekrar denemek zorunda kalıyordu.
+
+**Çözüm:** Geçici sunucu hatalarında (503, 500, 502, 504) istek 2 ve 4 saniye arayla otomatik tekrar gönderiliyor.
+Yine olmazsa appsettings'teki yedek modele (`Gemini:YedekModel`) geçiliyor. Hepsi başarısız olursa kullanıcıya
+Türkçe ve anlaşılır bir mesaj gösteriliyor.

@@ -36,6 +36,14 @@ public class UrunServisi : BaseServis<Urun>
             .ToList();
     }
 
+    /// <summary>Rol yetkisi: ürün silme sadece yöneticiye açık (arayüzde buton gizlense de kural burada).</summary>
+    public override void Sil(int id)
+    {
+        if (!Oturum.AdminMi)
+            throw new ValidationException("Ürün silme yetkisi sadece yöneticidedir.");
+        base.Sil(id);
+    }
+
     /// <summary>
     /// Ad, fiyat ve stok zaten Urun sınıfının property'lerinde doğrulanıyor (kapsülleme).
     /// Burada türe özel kurallar kontrol edilir.

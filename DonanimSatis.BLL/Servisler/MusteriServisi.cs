@@ -14,8 +14,26 @@ public class MusteriServisi : BaseServis<Musteri>
     public override List<Musteri> Listele() =>
         base.Listele().OrderBy(m => m.Ad).ThenBy(m => m.Soyad).ToList();
 
+    /// <summary>Müşteriler ekranı ve satış ekranındaki liste için: perakende kaydı hariç.</summary>
+    public List<Musteri> KayitliMusteriler() => Listele().Where(m => !m.PerakendeMi).ToList();
+
+    /// <summary>Kayıtsız satışların yazıldığı özel müşteri kaydı.</summary>
+    public Musteri PerakendeMusteri() =>
+        Repo.GetirHepsi(m => m.PerakendeMi).FirstOrDefault()
+        ?? throw new ValidationException("Perakende müşteri kaydı bulunamadı. Veritabanını yeniden oluşturun.");
+
+    public override void Sil(int id)
+    {
+        if (Getir(id)?.PerakendeMi == true)
+            throw new ValidationException("Perakende müşteri kaydı sistem tarafından kullanılır, silinemez.");
+        base.Sil(id);
+    }
+
     protected override void Dogrula(Musteri musteri)
     {
+        if (musteri.Id > 0 && Getir(musteri.Id)?.PerakendeMi == true)
+            throw new ValidationException("Perakende müşteri kaydı düzenlenemez.");
+
         if (!string.IsNullOrWhiteSpace(musteri.Telefon))
         {
             var rakamlar = new string(musteri.Telefon.Where(char.IsDigit).ToArray());
