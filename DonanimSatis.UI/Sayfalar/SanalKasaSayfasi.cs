@@ -606,7 +606,9 @@ public class SanalKasaSayfasi : SayfaBase
             var aciklama = sonuc.EksikParcalar.Count == 0 ? "Sanal kasada toplanan sistem" : "Sanal kasa";
             var satis = _satisServisi.SatisYap(musteri.Id, _kasa.SepeteDonustur(), aciklama);
 
-            Mesaj.Bilgi($"Satış #{satis.Id} tamamlandı.\nToplam: {Bicim.Para(satis.ToplamTutar)}\nStoklar güncellendi.", "Satış tamamlandı");
+            var faturaGoster = Mesaj.Onay($"Satış tamamlandı ({Raporlar.FaturaRaporu.FaturaNo(satis)}).\nToplam: {Bicim.Para(satis.ToplamTutar)}\nStoklar güncellendi.\n\nFaturayı görmek ister misin?", "Satış tamamlandı");
+            if (faturaGoster)
+                Raporlar.FaturaRaporu.Onizle(_satisServisi.DetayliGetir(satis.Id));
 
             _kasa.Temizle();
             _seciliYuva = YuvaTuru.Islemci;

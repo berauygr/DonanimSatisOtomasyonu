@@ -245,13 +245,13 @@ public class AnaForm : FluentDesignForm
     {
         SayfaTuru.OzetPaneli => new OzetPaneliSayfasi(),
         SayfaTuru.Urunler => new UrunlerSayfasi(),
-        SayfaTuru.Karsilastir => new YakindaSayfasi("Karşılaştır", "Aynı kategoriden en fazla üç ürünü yan yana karşılaştırma; Çekirdek Zekâ kime uygun olduğunu yorumlar.", SvgIkonlar.Karsilastir(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.Karsilastir => new KarsilastirSayfasi(),
         SayfaTuru.SanalKasa => new SanalKasaSayfasi(),
-        SayfaTuru.Musteriler => new YakindaSayfasi("Müşteriler", "Müşteri kayıtları ve müşteriye özel Çekirdek Zekâ önerileri.", SvgIkonlar.Musteri(SvgIkonlar.KoyuRenk)),
-        SayfaTuru.SatisGecmisi => new YakindaSayfasi("Satış Geçmişi", "Yapılan satışlar, ayrıntıları ve PDF fatura.", SvgIkonlar.Fis(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.Musteriler => new MusterilerSayfasi(),
+        SayfaTuru.SatisGecmisi => new SatisGecmisiSayfasi(),
         SayfaTuru.CekirdekZeka => new CekirdekZekaSayfasi(),
-        SayfaTuru.YorumAnalizi => new YakindaSayfasi("Yorum Analizi", "Müşteri yorumlarının yapay zeka ile duygu analizi ve özetlenmesi.", SvgIkonlar.Yorum(SvgIkonlar.KoyuRenk)),
-        SayfaTuru.Kullanicilar => new YakindaSayfasi("Kullanıcılar", "Personel hesapları ve rolleri (sadece yönetici).", SvgIkonlar.Kullanicilar(SvgIkonlar.KoyuRenk)),
+        SayfaTuru.YorumAnalizi => new YorumAnaliziSayfasi(),
+        SayfaTuru.Kullanicilar => new KullanicilarSayfasi(),
         _ => throw new ArgumentOutOfRangeException(nameof(tur))
     };
 

@@ -153,6 +153,21 @@ Tasarım tuvali: https://claude.ai/artifact/P86bfschpwMeyrLVrE98YF ("Zengin tasa
   yuvalar id="yuva-{YuvaTuru}" görünmez dikdörtgenlerle tıklanır; solda seçili yuvanın adayları TileView'de ✓/!/✕ durumuyla;
   sağda Çekirdek Zekâ kural tabanlı öneri + "Öneriyi tak", güç ProgressBar, ısı yükü `Tema/SeviyeCubugu`, uyumluluk listesi,
   toplam + Satışı tamamla [Kayıtlı müşteri LookUpEdit / Perakende RadioGroup]). Diğer sayfalar geçici `YakindaSayfasi`.
+  `MusterilerSayfasi` (GridControl: arama satırı, toplam/sayı footer'ı; sağda müşteri kartı, aldığı ürünler,
+  Çekirdek Zekâ "Öneri hazırla" → `MusteriyeOzelOneriAsync`), `MusteriForm`.
+  `SatisGecmisiSayfasi` (GridControl: arama, sürükle-bırak gruplama + grup toplamı, footer toplam; sağda kalemler,
+  "Faturayı önizle" / "PDF olarak kaydet"). `Raporlar/FaturaRaporu` (XtraReport kodla, tek DetailBand, DXFont,
+  KDV %20 dahil fiyattan ayrıştırılır, "örnek fatura, resmi belge değil" notu; ReportPrintTool.ShowPreviewDialog, ExportToPdf).
+  Sanal kasada satıştan sonra "Faturayı görmek ister misin?" sorulur. csproj'a DevExpress.Win.Reporting eklendi.
+  `YorumAnaliziSayfasi` (4 KpiKarti, yorum GridControl RowAutoHeight + Memo; "Yorumları analiz et" → `YorumlariAnalizEtAsync`
+  JSON {yorumlar[id,duygu,konu], artilar, eksiler, ozet}; duygu sütunu renkli, doughnut dağılım; `YorumForm` RatingControl ile;
+  silme sadece admin). Analiz sonucu DB'de tutulmaz, oturum boyunca bellekte.
+  `KarsilastirSayfasi` (kategori CheckButton + 3 LookUpEdit; DataTable → GridView; satırlar Fiyat/Stok/Puan + [Display]
+  reflection + GB başına fiyat + tahmini güç; her satırda en iyi değer yeşil (Fiyat/TDP/GB başına/güç küçük iyi);
+  "Karşılaştırmayı yorumla" → `KarsilastirAsync`; ürün başına "Kasaya tak").
+  `KullanicilarSayfasi` (sadece admin menüsü; Yeni/Şifre sıfırla[XtraInputBox şifreli]/Aktif-pasif/Sil; `KullaniciForm`).
+  KullaniciServisi: KullaniciEkle/SifreSifirla/AktiflikDegistir/Sil → admin kontrolü BLL'de, kendi hesabını kapatamaz/silemez.
+  Tüm ekranlar tamam; `YakindaSayfasi` artık kullanılmıyor.
 - BLL'de `Modeller/SanalKasa` (YuvaTuru enum + Etiket/KategoriAdi uzantıları, Tak/Cikar/Kontrol, Degerlendir(aday) → AdayDurumu,
   Adaylar, EnUygunOneri, SepeteDonustur). `UyumlulukSonucu`'na GerekenPsuWatt, IsiYukuWatt, IsiSeviyesi, SogutmaOnerileri eklendi.
   `Tema/PaylasilanKasa`: Ürünler ve Sanal Kasa aynı SanalKasa nesnesini kullanır.

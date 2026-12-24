@@ -10,6 +10,15 @@ public static class Bicim
     // Bölünmez boşluk: "2.699" ile "₺" satır sonunda ayrılmasın
     public static string Para(decimal tutar) => tutar.ToString("N0", Turkce) + "\u00A0₺";
 
+    /// <summary>"05321234567" → "0532 123 45 67"</summary>
+    public static string Telefon(string telefon)
+    {
+        if (string.IsNullOrWhiteSpace(telefon)) return "";
+        var r = new string(telefon.Where(char.IsDigit).ToArray());
+        if (r.Length == 10) r = "0" + r;
+        return r.Length == 11 ? $"{r[..4]} {r[4..7]} {r[7..9]} {r[9..]}" : telefon;
+    }
+
     public static string Sayi(int sayi) => sayi.ToString("N0", Turkce);
 
     public static string Puan(double puan) => puan.ToString("0.0", Turkce);

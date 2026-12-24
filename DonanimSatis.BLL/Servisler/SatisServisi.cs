@@ -24,6 +24,15 @@ public class SatisServisi
 
     public List<Satis> Listele() => _repo.GetirDetayli();
 
+    /// <summary>Faturası basılacak satış: müşteri, personel ve ürünleriyle birlikte.</summary>
+    public Satis DetayliGetir(int satisId) =>
+        Listele().FirstOrDefault(s => s.Id == satisId)
+        ?? throw new ValidationException("Satış kaydı bulunamadı.");
+
+    /// <summary>Bir müşterinin tüm alışverişleri (en yeni önce).</summary>
+    public List<Satis> MusteriSatislari(int musteriId) =>
+        Listele().Where(s => s.MusteriId == musteriId).ToList();
+
     public Satis SatisYap(int musteriId, Sepet sepet, string aciklama = null)
     {
         if (!Oturum.GirisYapildiMi)

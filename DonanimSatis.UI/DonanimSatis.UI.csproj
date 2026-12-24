@@ -18,6 +18,8 @@
   <!-- DevExpress 26.1 (30 günlük deneme; kurulumla gelen yerel NuGet kaynağından) -->
   <ItemGroup>
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.7" />
+    <!-- Fatura için XtraReports (önizleme ve PDF) -->
+    <PackageReference Include="DevExpress.Win.Reporting" Version="26.1.7" />
   </ItemGroup>
 
   <ItemGroup>

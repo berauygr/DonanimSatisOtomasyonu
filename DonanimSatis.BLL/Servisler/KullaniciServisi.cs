@@ -31,14 +31,58 @@ public class KullaniciServisi : BaseServis<Kullanici>
         return kullanici;
     }
 
-    /// <summary>Yeni kullanıcıyı şifresini hash'leyerek ekler.</summary>
+    public override List<Kullanici> Listele() =>
+        base.Listele().OrderBy(k => k.Rol).ThenBy(k => k.AdSoyad).ToList();
+
+    /// <summary>Yeni kullanıcıyı şifresini hash'leyerek ekler (sadece yönetici).</summary>
     public void KullaniciEkle(Kullanici kullanici, string sifre)
     {
+        YoneticiMi();
+
         if (string.IsNullOrWhiteSpace(sifre) || sifre.Length < MinSifreUzunlugu)
             throw new ValidationException($"Şifre en az {MinSifreUzunlugu} karakter olmalıdır.");
 
         kullanici.SifreHash = SifreHasher.Hashle(sifre);
         Ekle(kullanici);
+    }
+
+    /// <summary>Kullanıcının şifresini sıfırlar (sadece yönetici).</summary>
+    public void SifreSifirla(int kullaniciId, string yeniSifre)
+    {
+        YoneticiMi();
+        if (string.IsNullOrWhiteSpace(yeniSifre) || yeniSifre.Length < MinSifreUzunlugu)
+            throw new ValidationException($"Şifre en az {MinSifreUzunlugu} karakter olmalıdır.");
+
+        var kullanici = Getir(kullaniciId) ?? throw new ValidationException("Kullanıcı bulunamadı.");
+        kullanici.SifreHash = SifreHasher.Hashle(yeniSifre);
+        Guncelle(kullanici);
+    }
+
+    /// <summary>Hesabı pasif/aktif yapar. Pasif kullanıcı giriş yapamaz; kişi kendi hesabını kapatamaz.</summary>
+    public void AktiflikDegistir(int kullaniciId)
+    {
+        YoneticiMi();
+        if (Oturum.AktifKullanici?.Id == kullaniciId)
+            throw new ValidationException("Kendi hesabınızı pasif yapamazsınız.");
+
+        var kullanici = Getir(kullaniciId) ?? throw new ValidationException("Kullanıcı bulunamadı.");
+        kullanici.Aktif = !kullanici.Aktif;
+        Guncelle(kullanici);
+    }
+
+    public override void Sil(int id)
+    {
+        YoneticiMi();
+        if (Oturum.AktifKullanici?.Id == id)
+            throw new ValidationException("Kendi hesabınızı silemezsiniz.");
+        base.Sil(id);
+    }
+
+    /// <summary>Rol yetkisi: kullanıcı yönetimi sadece yöneticiye açık.</summary>
+    private static void YoneticiMi()
+    {
+        if (!Oturum.AdminMi)
+            throw new ValidationException("Bu işlem için yönetici yetkisi gerekir.");
     }
 
     protected override void Dogrula(Kullanici kullanici)
