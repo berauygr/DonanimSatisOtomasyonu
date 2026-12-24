@@ -57,4 +57,7 @@ public static class UygulamaAyarlari
     public static string GeminiApiAnahtari => Oku("Gemini:ApiAnahtari");
 
     public static string GeminiModel => Oku("Gemini:Model", "gemini-2.5-flash");
+
+    /// <summary>Ana model yoğun olduğunda (503) kullanılacak yedek model.</summary>
+    public static string GeminiYedekModel => Oku("Gemini:YedekModel", "gemini-2.5-flash");
 }

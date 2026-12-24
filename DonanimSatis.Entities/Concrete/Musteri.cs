@@ -46,6 +46,12 @@ public class Musteri : BaseEntity
 
     public string Adres { get; set; }
 
+    /// <summary>
+    /// Kayıt bırakmadan alışveriş yapan müşteriler için tek bir özel kayıt kullanılır.
+    /// Bu kayıt müşteri listesinde gösterilmez, düzenlenemez ve silinemez.
+    /// </summary>
+    public bool PerakendeMi { get; set; }
+
     public List<Satis> Satislar { get; set; } = new();
     public List<Yorum> Yorumlar { get; set; } = new();
 

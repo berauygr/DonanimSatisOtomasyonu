@@ -88,7 +88,10 @@ internal static class VeriTohumlayici
         var zeynep = new Musteri { Ad = "Zeynep", Soyad = "Çelik", Telefon = "05051112233", Eposta = "zeynep.celik@example.com", Adres = "Nilüfer, Bursa" };
         var can = new Musteri { Ad = "Can", Soyad = "Arslan", Telefon = "05427778899", Eposta = "can.arslan@example.com", Adres = "Muratpaşa, Antalya" };
 
-        ctx.Musteriler.AddRange(ahmet, elif, mehmet, zeynep, can);
+        // Kayıt bırakmak istemeyen müşterilerin satışları bu özel kayda yazılır
+        var perakende = new Musteri { Ad = "Perakende", Soyad = "Müşteri", PerakendeMi = true };
+
+        ctx.Musteriler.AddRange(ahmet, elif, mehmet, zeynep, can, perakende);
 
         // ---------------- Kullanıcılar ----------------
         var admin = new Kullanici { KullaniciAdi = "admin", SifreHash = SifreHasher.Hashle("admin123"), AdSoyad = "Sistem Yöneticisi", Rol = KullaniciRol.Admin };
@@ -107,35 +110,43 @@ internal static class VeriTohumlayici
             new Yorum { Urun = cv550, Musteri = mehmet, Puan = 2, Metin = "Biraz sesli çalışıyor, sadece giriş seviyesi sistemler için yeterli." },
             new Yorum { Urun = b650GamingPlus, Musteri = ahmet, Puan = 4, Metin = "BIOS güncellemesi gerekti ama sonrasında sorunsuz çalışıyor." });
 
-        // ---------------- Örnek satışlar ----------------
-        var satis1 = new Satis
+        // ---------------- Örnek satışlar (son 3 hafta) ----------------
+        // Özet panelindeki grafiklerin boş görünmemesi için. Tarihler bugüne göre hesaplanır.
+        // Stoklar yukarıda satışlardan SONRAKİ hâliyle girildiği için burada stok düşülmez.
+        Satis YeniSatis(int gunOnce, int saat, Musteri musteri, Kullanici kullanici, string aciklama, params Urun[] urunler)
         {
-            Musteri = ahmet,
-            Kullanici = admin,
-            OlusturmaTarihi = DateTime.Now.AddDays(-3),
-            Aciklama = "AM5 yükseltme paketi",
-            Detaylar =
+            var satis = new Satis
             {
-                new SatisDetay { Urun = r5_7600, Adet = 1, BirimFiyat = r5_7600.Fiyat },
-                new SatisDetay { Urun = b650GamingPlus, Adet = 1, BirimFiyat = b650GamingPlus.Fiyat },
-                new SatisDetay { Urun = ddr5_32, Adet = 1, BirimFiyat = ddr5_32.Fiyat }
-            }
-        };
-        satis1.ToplamiHesapla();
+                Musteri = musteri,
+                Kullanici = kullanici,
+                OlusturmaTarihi = DateTime.Today.AddDays(-gunOnce).AddHours(saat),
+                Aciklama = aciklama
+            };
+            foreach (var urun in urunler)
+                satis.Detaylar.Add(new SatisDetay { Urun = urun, Adet = 1, BirimFiyat = urun.Fiyat });
+            satis.ToplamiHesapla();
+            return satis;
+        }
 
-        var satis2 = new Satis
-        {
-            Musteri = elif,
-            Kullanici = satisci,
-            OlusturmaTarihi = DateTime.Now.AddDays(-1),
-            Detaylar =
-            {
-                new SatisDetay { Urun = ssd990, Adet = 1, BirimFiyat = ssd990.Fiyat }
-            }
-        };
-        satis2.ToplamiHesapla();
-
-        ctx.Satislar.AddRange(satis1, satis2);
+        ctx.Satislar.AddRange(
+            YeniSatis(20, 11, mehmet, satisci, "1080p oyun sistemi", i5_13400f, b760m, ddr4_16, rx7600, sn580, cv550),
+            YeniSatis(19, 15, perakende, satisci, null, evo870),
+            YeniSatis(17, 13, zeynep, admin, null, rtx5060),
+            YeniSatis(16, 17, perakende, satisci, null, ddr4_32),
+            YeniSatis(15, 10, can, satisci, "4K oyun sistemi", r7_7800x3d, tufB650, ddr5_32_6000, rtx5080, ssd990, rm850e),
+            YeniSatis(13, 14, perakende, satisci, null, barracuda),
+            YeniSatis(12, 16, elif, admin, "Yükseltme", ddr5_64),
+            YeniSatis(11, 12, ahmet, satisci, null, mwe650),
+            YeniSatis(10, 18, perakende, satisci, null, sn580),
+            YeniSatis(9, 11, zeynep, satisci, "İçerik üretimi sistemi", r9_9900x, b650GamingPlus, ddr5_64, rx9070xt, ssd990, focus750),
+            YeniSatis(7, 15, perakende, admin, null, r5_5600, b550m),
+            YeniSatis(6, 13, mehmet, satisci, null, rtx5070),
+            YeniSatis(5, 16, can, satisci, null, z790, i7_14700k),
+            YeniSatis(4, 12, perakende, satisci, null, ddr5_32),
+            YeniSatis(3, 14, ahmet, admin, "AM5 yükseltme paketi", r5_7600, b650GamingPlus, ddr5_32),
+            YeniSatis(2, 17, perakende, satisci, null, evo870, sn580),
+            YeniSatis(1, 11, elif, satisci, null, ssd990),
+            YeniSatis(0, 10, perakende, satisci, null, rtx5060, cv550));
 
         ctx.SaveChanges();
     }
