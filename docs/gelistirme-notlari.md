@@ -80,7 +80,8 @@ bu adım uzayınca istek zaman aşımına uğradı ("Gemini zamanında cevap ver
 
 **Çözüm:** İstekte düşünme seviyesini en düşüğe çektik (`thinkingConfig`: Gemini 3 modellerinde `thinkingLevel = low`).
 Mağaza asistanı için derin düşünme gerekmiyor; cevap çok daha hızlı geliyor. Bir model bu ayarı tanımazsa istek
-ayarsız olarak otomatik tekrar gönderiliyor. Zaman aşımı süresini de 120 saniyeye çıkardık.
+ayarsız olarak otomatik tekrar gönderiliyor. Model 35 saniyede hiç cevap vermezse
+uygulama beklemeyi bırakıp yedek modele geçiyor (yedek model için sınır 60 saniye).
 
 ## Google sunucularının yoğun olması (503 hatası)
 

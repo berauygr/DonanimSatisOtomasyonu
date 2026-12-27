@@ -18,6 +18,10 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
     // HttpClient her istekte yeniden oluşturulmamalı; tek nesne paylaşılır
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(120) };
 
+    // Model bu sürede cevap vermezse beklemeyi bırakıp sıradaki modele geçilir
+    private static readonly TimeSpan AnaModelSuresi = TimeSpan.FromSeconds(35);
+    private static readonly TimeSpan YedekModelSuresi = TimeSpan.FromSeconds(60);
+
     private readonly string _anahtar;
     private readonly string _yedekModel;
 
@@ -42,18 +46,27 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
         var liste = mesajlar.ToList();
 
         // Google'ın sunucuları yoğunken (503) önce aynı modeli birkaç saniye arayla tekrar dener,
-        // olmazsa appsettings'teki yedek modele geçer.
+        // olmazsa appsettings'teki yedek modele geçer. Model hiç cevap vermiyorsa tekrar denemeden yedeğe geçer.
         var modeller = new List<string> { ModelAdi };
         if (!string.IsNullOrWhiteSpace(_yedekModel) && !_yedekModel.Equals(ModelAdi, StringComparison.OrdinalIgnoreCase))
             modeller.Add(_yedekModel);
 
+        var zamanAsimi = false;
         foreach (var model in modeller)
         {
+            var sonModelMi = model == modeller[^1];
+            var sure = sonModelMi ? YedekModelSuresi : AnaModelSuresi;
+
             for (var deneme = 1; deneme <= 3; deneme++)
             {
                 try
                 {
-                    return await ModeleGonderAsync(model, sistemTalimati, liste, jsonIste, iptal);
+                    return await ModeleGonderAsync(model, sistemTalimati, liste, jsonIste, sure, iptal);
+                }
+                catch (ZamanAsimiException)
+                {
+                    zamanAsimi = true;
+                    break; // aynı modeli beklemek yerine sıradaki modele geç
                 }
                 catch (GeciciHataException) when (deneme < 3)
                 {
@@ -66,20 +79,22 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
             }
         }
 
+        if (zamanAsimi)
+            throw new InvalidOperationException("Gemini zamanında cevap vermedi. Biraz sonra tekrar deneyin.");
         throw new InvalidOperationException("Gemini şu anda çok yoğun (Google sunucuları kaynaklı geçici bir durum). Bir dakika sonra tekrar deneyin.");
     }
 
-    private async Task<string> ModeleGonderAsync(string model, string sistemTalimati, List<YapayZekaMesaji> mesajlar, bool jsonIste, CancellationToken iptal)
+    private async Task<string> ModeleGonderAsync(string model, string sistemTalimati, List<YapayZekaMesaji> mesajlar, bool jsonIste, TimeSpan sure, CancellationToken iptal)
     {
         try
         {
             // Önce "az düşün" ayarıyla iste: cevap çok daha hızlı gelir
-            return await GonderAsync(model, IstekGovdesiOlustur(model, sistemTalimati, mesajlar, jsonIste, azDusun: true), iptal);
+            return await GonderAsync(model, IstekGovdesiOlustur(model, sistemTalimati, mesajlar, jsonIste, azDusun: true), sure, iptal);
         }
         catch (DusunmeAyariDesteklenmiyorException)
         {
             // Bu model düşünme ayarını tanımıyorsa ayarsız tekrar dene
-            return await GonderAsync(model, IstekGovdesiOlustur(model, sistemTalimati, mesajlar, jsonIste, azDusun: false), iptal);
+            return await GonderAsync(model, IstekGovdesiOlustur(model, sistemTalimati, mesajlar, jsonIste, azDusun: false), sure, iptal);
         }
     }
 
@@ -89,8 +104,14 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
     /// <summary>Sunucu tarafı geçici hata (503 yoğunluk, 500/502/504); biraz sonra tekrar denenir.</summary>
     private sealed class GeciciHataException : Exception { }
 
-    private async Task<string> GonderAsync(string model, JsonObject govde, CancellationToken iptal)
+    /// <summary>Model verilen sürede cevap vermediğinde fırlatılır; yedek modele geçilir.</summary>
+    private sealed class ZamanAsimiException : Exception { }
+
+    private async Task<string> GonderAsync(string model, JsonObject govde, TimeSpan sure, CancellationToken iptal)
     {
+        using var sureli = CancellationTokenSource.CreateLinkedTokenSource(iptal);
+        sureli.CancelAfter(sure);
+
         using var istek = new HttpRequestMessage(HttpMethod.Post, $"{TemelAdres}{model}:generateContent");
         istek.Headers.Add("x-goog-api-key", _anahtar);
         istek.Content = new StringContent(govde.ToJsonString(), Encoding.UTF8, "application/json");
@@ -98,15 +119,15 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
         HttpResponseMessage cevap;
         try
         {
-            cevap = await Http.SendAsync(istek, iptal);
+            cevap = await Http.SendAsync(istek, sureli.Token);
         }
         catch (HttpRequestException ex)
         {
             throw new InvalidOperationException("Gemini'ye bağlanılamadı. İnternet bağlantınızı kontrol edin.", ex);
         }
-        catch (TaskCanceledException ex) when (!iptal.IsCancellationRequested)
+        catch (OperationCanceledException) when (!iptal.IsCancellationRequested)
         {
-            throw new InvalidOperationException("Gemini zamanında cevap vermedi. Biraz sonra tekrar deneyin.", ex);
+            throw new ZamanAsimiException();
         }
 
         using (cevap)
@@ -205,7 +226,7 @@ public class GeminiIstemcisi : IYapayZekaIstemcisi
             HttpStatusCode.BadRequest or HttpStatusCode.Forbidden when ayrinti?.Contains("API key", StringComparison.OrdinalIgnoreCase) == true
                 => "Gemini API anahtarı geçersiz. appsettings.json'daki anahtarı kontrol edin.",
             HttpStatusCode.NotFound
-                => $"\"{model}\" modeli bulunamadı. appsettings.json'da Gemini:Model değerini güncel bir modelle değiştirin (ör. gemini-2.5-flash).",
+                => $"\"{model}\" modeli bulunamadı. appsettings.json'da Gemini:Model değerini güncel bir modelle değiştirin (ör. gemini-3.5-flash-lite).",
             HttpStatusCode.TooManyRequests
                 => "Gemini kullanım sınırına ulaşıldı. Bir dakika bekleyip tekrar deneyin.",
             _ => $"Gemini hatası ({(int)kod}): {ayrinti ?? "bilinmeyen hata"}"

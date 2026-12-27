@@ -22,7 +22,7 @@ public class KarsilastirSayfasi : SayfaBase
     private static readonly string[] Kategoriler = { "İşlemci", "Anakart", "RAM", "Ekran Kartı", "Depolama", "Güç Kaynağı" };
 
     /// <summary>Bu satırlarda küçük değer daha iyidir (diğer sayısal satırlarda büyük değer).</summary>
-    private static readonly HashSet<string> KucukIyi = new() { "Fiyat", "TDP (W)", "GB başına fiyat" };
+    private static readonly HashSet<string> KucukIyi = new() { "Fiyat", "TDP (W)", "Önerilen güç kaynağı (W)", "GB başına fiyat" };
 
     private readonly UrunServisi _urunServisi = new();
     private readonly YorumServisi _yorumServisi = new();
@@ -271,6 +271,9 @@ public class KarsilastirSayfasi : SayfaBase
         _gorunum.Columns.Clear();
         _tablo.DataSource = tablo;
         _gorunum.PopulateColumns();
+        // Başlığı açıkça veriyoruz; boş bırakılınca DevExpress sütun adını büyük harften bölüyor ("GeForce" → "Ge Force")
+        for (var i = 0; i < _gorunum.Columns.Count; i++)
+            _gorunum.Columns[i].Caption = tablo.Columns[_gorunum.Columns[i].FieldName].ColumnName;
         if (_gorunum.Columns.Count > 0) _gorunum.Columns[0].Width = 160;
         _gorunum.BestFitColumns();
 
@@ -279,7 +282,7 @@ public class KarsilastirSayfasi : SayfaBase
         foreach (var u in urunler)
         {
             var urun = u;
-            var dugme = new SimpleButton { Text = $"Kasaya tak: {Kisalt(urun.ToString(), 24)}", Height = 30, Width = 230, Margin = new Padding(0, 0, 8, 0), Enabled = urun.StoktaVarMi, Cursor = Cursors.Hand };
+            var dugme = new SimpleButton { Text = $"Kasaya tak: {Kisalt(urun.ToString(), 24)}", Height = 30, Width = 270, Margin = new Padding(0, 0, 8, 0), Enabled = urun.StoktaVarMi, Cursor = Cursors.Hand };
             dugme.Click += (_, _) => { PaylasilanKasa.Kasa.Tak(urun); SayfaAc(SayfaTuru.SanalKasa); };
             _kasaButonlari.Controls.Add(dugme);
         }
