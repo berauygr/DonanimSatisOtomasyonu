@@ -183,5 +183,6 @@ Herhangi bir adım başarısız olursa hiçbiri kaydedilmez.
 
 - DevExpress deneme sürümüyle derlenmiştir; deneme süresi dolduğunda arayüzde "trial" uyarısı görünür.
 - Faturalar örnek amaçlıdır ve resmi belge yerine geçmez.
-- Geliştirme sürecinde kod yazımı ve arayüz tasarımında yapay zeka asistanından (Claude) yardım alınmıştır.
+- Kodun büyük bölümü yapay zekâ asistanı Claude (Anthropic) ile birlikte hazırlanmıştır. Proje konusunu ve özellikleri
+  ben belirledim; uygulamayı Visual Studio'da derleyip ekranları elle test ettim, bulduğum hataları düzelttirdim.
   Karşılaşılan sorunlar ve çözümleri [docs/gelistirme-notlari.md](docs/gelistirme-notlari.md) dosyasındadır.

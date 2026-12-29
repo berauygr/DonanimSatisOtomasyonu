@@ -118,16 +118,7 @@ public class GirisForm : XtraForm
         _girisButonu.Appearance.ForeColor = Color.White;
         _girisButonu.Click += (_, _) => GirisYap();
 
-        // Hocaya demo yaparken kolaylık olsun diye örnek hesaplar ekranda yazıyor
-        var demo = new LabelControl
-        {
-            Text = "Demo hesaplar:  admin / admin123  ·  satis / satis123",
-            Location = new Point(x, Px(384))
-        };
-        demo.Appearance.Font = Fontlar.Kucuk;
-        demo.Appearance.ForeColor = Renkler.YaziSoluk;
-
-        alan.Controls.AddRange(new Control[] { baslik, aciklama, kullaniciEtiketi, _kullaniciAdi, sifreEtiketi, _sifre, _hata, _girisButonu, demo });
+        alan.Controls.AddRange(new Control[] { baslik, aciklama, kullaniciEtiketi, _kullaniciAdi, sifreEtiketi, _sifre, _hata, _girisButonu });
         return alan;
     }
 
