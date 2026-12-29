@@ -183,6 +183,7 @@ Herhangi bir adım başarısız olursa hiçbiri kaydedilmez.
 
 - DevExpress deneme sürümüyle derlenmiştir; deneme süresi dolduğunda arayüzde "trial" uyarısı görünür.
 - Faturalar örnek amaçlıdır ve resmi belge yerine geçmez.
+- Proje raporu: [docs/YONGA-Proje-Raporu.pdf](docs/YONGA-Proje-Raporu.pdf)
 - Kodun büyük bölümü yapay zekâ asistanı Claude (Anthropic) ile birlikte hazırlanmıştır. Proje konusunu ve özellikleri
   ben belirledim; uygulamayı Visual Studio'da derleyip ekranları elle test ettim, bulduğum hataları düzelttirdim.
   Karşılaşılan sorunlar ve çözümleri [docs/gelistirme-notlari.md](docs/gelistirme-notlari.md) dosyasındadır.
