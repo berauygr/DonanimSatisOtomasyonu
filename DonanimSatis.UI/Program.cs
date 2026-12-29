@@ -11,7 +11,11 @@ internal static class Program
     [STAThread]
     static void Main()
     {
-        ApplicationConfiguration.Initialize();
+        // SystemAware: ekran ölçeği %125, %150 olsa da yazılar net çizilir. Konum ve boyutları Tema/Olcek.cs ölçekler.
+        // (Bu satır, herhangi bir pencere açılmadan önce çalışmalı.)
+        Application.SetHighDpiMode(HighDpiMode.SystemAware);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
 
         // Para ve tarih biçimleri her bilgisayarda Türkçe görünsün (1.234 ₺, 24.12.2026)
         var turkce = new CultureInfo("tr-TR");

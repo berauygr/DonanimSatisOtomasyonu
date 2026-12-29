@@ -2,6 +2,7 @@ using DevExpress.XtraEditors;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI;
 
@@ -24,10 +25,10 @@ public class MusteriForm : XtraForm
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(460, 380);
+        ClientSize = new Size(Px(460), Px(380));
 
-        var tablo = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(18, 16, 18, 8) };
-        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+        var tablo = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(Px(18), Px(16), Px(18), Px(8)) };
+        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(110)));
         tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Satir(tablo, "Ad", _ad);
         Satir(tablo, "Soyad", _soyad);
@@ -36,13 +37,13 @@ public class MusteriForm : XtraForm
         Satir(tablo, "Adres", _adres, 70);
         _telefon.Properties.NullValuePrompt = "05xx xxx xx xx";
 
-        var alt = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(14, 10, 14, 10) };
-        var kaydet = new SimpleButton { Text = "Kaydet", Size = new Size(110, 34) };
+        var alt = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Px(56), FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(Px(14), Px(10), Px(14), Px(10)) };
+        var kaydet = new SimpleButton { Text = "Kaydet", Size = new Size(Px(110), Px(34)) };
         kaydet.Appearance.Font = Fontlar.Kalin;
         kaydet.Appearance.BackColor = Renkler.Mavi;
         kaydet.Appearance.ForeColor = Color.White;
         kaydet.Click += (_, _) => Kaydet();
-        var vazgec = new SimpleButton { Text = "Vazgeç", Size = new Size(100, 34), DialogResult = DialogResult.Cancel };
+        var vazgec = new SimpleButton { Text = "Vazgeç", Size = new Size(Px(100), Px(34)), DialogResult = DialogResult.Cancel };
         alt.Controls.Add(kaydet);
         alt.Controls.Add(vazgec);
 
@@ -63,11 +64,11 @@ public class MusteriForm : XtraForm
 
     private static void Satir(TableLayoutPanel tablo, string etiket, Control duzenleyici, int yukseklik = 30)
     {
-        var lbl = new LabelControl { Text = etiket, Padding = new Padding(0, 6, 0, 0) };
+        var lbl = new LabelControl { Text = etiket, Padding = new Padding(0, Px(6), 0, 0) };
         lbl.Appearance.Font = Fontlar.Normal;
         duzenleyici.Dock = DockStyle.Fill;
-        duzenleyici.Margin = new Padding(0, 3, 0, 3);
-        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, yukseklik + 6));
+        duzenleyici.Margin = new Padding(0, Px(3), 0, Px(3));
+        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(yukseklik + 6)));
         tablo.Controls.Add(lbl);
         tablo.Controls.Add(duzenleyici);
     }

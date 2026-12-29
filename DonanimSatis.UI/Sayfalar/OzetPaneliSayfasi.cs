@@ -6,6 +6,7 @@ using DonanimSatis.BLL.Modeller;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.UI.Tema;
 using XC = DevExpress.XtraCharts;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -48,8 +49,8 @@ public class OzetPaneliSayfasi : SayfaBase
     public OzetPaneliSayfasi()
     {
         var duzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
-        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
-        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(124)));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(112)));
         duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         duzen.Controls.Add(CekirdekZekaKartiOlustur(), 0, 0);
@@ -63,14 +64,14 @@ public class OzetPaneliSayfasi : SayfaBase
 
     private Control CekirdekZekaKartiOlustur()
     {
-        var kart = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.Lacivert, Margin = new Padding(6), Padding = new Padding(18, 14, 18, 14) };
+        var kart = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.Lacivert, Margin = new Padding(Px(6)), Padding = new Padding(Px(18), Px(14), Px(18), Px(14)) };
 
         var amblem = new SvgImageBox
         {
             SvgImage = SvgIkonlar.CekirdekZeka("#2DD4BF", "#0B1220"),
             SizeMode = SvgImageSizeMode.Zoom,
             Dock = DockStyle.Left,
-            Width = 72,
+            Width = Px(72),
             BackColor = Renkler.Lacivert
         };
 
@@ -79,20 +80,20 @@ public class OzetPaneliSayfasi : SayfaBase
             Dock = DockStyle.Right,
             AutoSize = true,
             WrapContents = false,
-            Padding = new Padding(0, 26, 0, 0),
+            Padding = new Padding(0, Px(26), 0, 0),
             BackColor = Renkler.Lacivert
         };
         butonlar.Controls.Add(BannerButonu("+  Yeni satış", SayfaTuru.SanalKasa, true));
         butonlar.Controls.Add(BannerButonu("Sanal kasada sistem topla", SayfaTuru.SanalKasa, false));
         butonlar.Controls.Add(BannerButonu("Ürün karşılaştır", SayfaTuru.Karsilastir, false));
 
-        var metinler = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 4, 12, 0), BackColor = Renkler.Lacivert };
+        var metinler = new Panel { Dock = DockStyle.Fill, Padding = new Padding(Px(16), Px(4), Px(12), 0), BackColor = Renkler.Lacivert };
 
         var etiket = new LabelControl { Text = "ÇEKİRDEK ZEKÂ DİYOR Kİ", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical };
         etiket.Appearance.Font = Fontlar.KucukKalin;
         etiket.Appearance.ForeColor = Renkler.Turkuaz;
 
-        _selamlama = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 4, 0, 2) };
+        _selamlama = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(4), 0, Px(2)) };
         _selamlama.Appearance.Font = new Font("Segoe UI Semibold", 14f);
         _selamlama.Appearance.ForeColor = Color.White;
 
@@ -117,9 +118,9 @@ public class OzetPaneliSayfasi : SayfaBase
         var buton = new SimpleButton
         {
             Text = metin,
-            Height = 36,
-            Width = TextRenderer.MeasureText(metin, Fontlar.Kalin).Width + 36,
-            Margin = new Padding(8, 0, 0, 0),
+            Height = Px(36),
+            Width = TextRenderer.MeasureText(metin, Fontlar.Kalin).Width + Px(36),
+            Margin = new Padding(Px(8), 0, 0, 0),
             Cursor = Cursors.Hand
         };
         buton.Appearance.Font = Fontlar.Kalin;
@@ -170,8 +171,8 @@ public class OzetPaneliSayfasi : SayfaBase
     {
         var kart = new Kart("Satış trendi", "günlük ciro");
 
-        _haftaButonu = new CheckButton { Text = "Hafta", GroupIndex = 1, Checked = true, Size = new Size(64, 26) };
-        var ayButonu = new CheckButton { Text = "Ay", GroupIndex = 1, Size = new Size(64, 26) };
+        _haftaButonu = new CheckButton { Text = "Hafta", GroupIndex = 1, Checked = true, Size = new Size(Px(64), Px(26)) };
+        var ayButonu = new CheckButton { Text = "Ay", GroupIndex = 1, Size = new Size(Px(64), Px(26)) };
         _haftaButonu.CheckedChanged += (_, _) => TrendiCiz();
         kart.BaslikSagi.Controls.Add(_haftaButonu);
         kart.BaslikSagi.Controls.Add(ayButonu);
@@ -202,7 +203,7 @@ public class OzetPaneliSayfasi : SayfaBase
     {
         var kart = new Kart("Son yorumlar");
 
-        var analizeGit = new HyperlinkLabelControl { Text = "Analize git", Padding = new Padding(0, 6, 6, 0), Cursor = Cursors.Hand };
+        var analizeGit = new HyperlinkLabelControl { Text = "Analize git", Padding = new Padding(0, Px(6), Px(6), 0), Cursor = Cursors.Hand };
         analizeGit.HyperlinkClick += (_, _) => SayfaAc(SayfaTuru.YorumAnalizi);
         kart.BaslikSagi.Controls.Add(analizeGit);
 
@@ -256,7 +257,7 @@ public class OzetPaneliSayfasi : SayfaBase
         _hedefYuzde.Appearance.Font = Fontlar.Dev;
         _hedefYuzde.Appearance.ForeColor = Renkler.TurkuazKoyu;
 
-        _hedefCubugu = new ProgressBarControl { Dock = DockStyle.Top, Height = 16 };
+        _hedefCubugu = new ProgressBarControl { Dock = DockStyle.Top, Height = Px(16) };
         _hedefCubugu.Properties.Maximum = 100;
         _hedefCubugu.Properties.ShowTitle = false;
         _hedefCubugu.Properties.LookAndFeel.UseDefaultLookAndFeel = false;
@@ -265,7 +266,7 @@ public class OzetPaneliSayfasi : SayfaBase
         _hedefCubugu.Properties.StartColor = Renkler.Turkuaz;
         _hedefCubugu.Properties.EndColor = Renkler.TurkuazKoyu;
 
-        _hedefTutar = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 8, 0, 6) };
+        _hedefTutar = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(8), 0, Px(6)) };
         _hedefTutar.Appearance.Font = Fontlar.Kalin;
         _hedefTutar.Appearance.ForeColor = Renkler.Yazi;
 
@@ -388,7 +389,7 @@ public class OzetPaneliSayfasi : SayfaBase
         // Dock=Top ile eklenenler ters sırada görünür; en yeniyi en üste almak için tersten ekliyoruz
         foreach (var yorum in Enumerable.Reverse(_ozet.SonYorumlar))
         {
-            var satir = new Panel { Dock = DockStyle.Top, Height = 62, BackColor = Renkler.Kart, Padding = new Padding(0, 4, 0, 4) };
+            var satir = new Panel { Dock = DockStyle.Top, Height = Px(62), BackColor = Renkler.Kart, Padding = new Padding(0, Px(4), 0, Px(4)) };
 
             var baslik = new LabelControl
             {

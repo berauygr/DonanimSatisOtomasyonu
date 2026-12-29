@@ -4,6 +4,7 @@ using DevExpress.XtraEditors.Controls;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.DAL.YapayZeka;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -48,7 +49,7 @@ public class CekirdekZekaSayfasi : SayfaBase
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(380)));
         govde.Controls.Add(SohbetOlustur(), 0, 0);
         govde.Controls.Add(OneriOlustur(), 1, 0);
         Controls.Add(govde);
@@ -61,7 +62,7 @@ public class CekirdekZekaSayfasi : SayfaBase
     private Control SohbetOlustur()
     {
         var kart = new Kart("Çekirdek Zekâ", "Gemini destekli mağaza asistanı");
-        var amblem = new SvgImageBox { SvgImage = SvgIkonlar.CekirdekZeka("#0F766E"), SizeMode = SvgImageSizeMode.Zoom, Size = new Size(22, 22), BackColor = Renkler.Kart, Margin = new Padding(0, 2, 4, 0) };
+        var amblem = new SvgImageBox { SvgImage = SvgIkonlar.CekirdekZeka("#0F766E"), SizeMode = SvgImageSizeMode.Zoom, Size = new Size(Px(22), Px(22)), BackColor = Renkler.Kart, Margin = new Padding(0, Px(2), Px(4), 0) };
         kart.BaslikSagi.Controls.Add(amblem);
 
         _mesajlar = new FlowLayoutPanel
@@ -71,23 +72,23 @@ public class CekirdekZekaSayfasi : SayfaBase
             WrapContents = false,
             AutoScroll = true,
             BackColor = Renkler.ArkaPlan,
-            Padding = new Padding(10)
+            Padding = new Padding(Px(10))
         };
         _mesajlar.Resize += (_, _) => BalonGenislikleriniAyarla();
 
         // Hazır soru düğmeleri
-        var hazirlar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, WrapContents = false, AutoScroll = true, Padding = new Padding(0, 6, 0, 0), BackColor = Renkler.Kart };
+        var hazirlar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Px(40), WrapContents = false, AutoScroll = true, Padding = new Padding(0, Px(6), 0, 0), BackColor = Renkler.Kart };
         foreach (var soru in HazirSorular)
         {
-            var dugme = new SimpleButton { Text = soru, Height = 28, Width = TextRenderer.MeasureText(soru, Fontlar.Kucuk).Width + 26, Margin = new Padding(0, 0, 6, 0), Cursor = Cursors.Hand };
+            var dugme = new SimpleButton { Text = soru, Height = Px(28), Width = TextRenderer.MeasureText(soru, Fontlar.Kucuk).Width + Px(26), Margin = new Padding(0, 0, Px(6), 0), Cursor = Cursors.Hand };
             dugme.Appearance.Font = Fontlar.Kucuk;
             dugme.Click += async (_, _) => await GonderAsync(soru);
             hazirlar.Controls.Add(dugme);
         }
 
         // Yazma alanı
-        var girdiSeridi = new Panel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(0, 8, 0, 0), BackColor = Renkler.Kart };
-        _gonder = new SimpleButton { Text = "Gönder", Dock = DockStyle.Right, Width = 100, Cursor = Cursors.Hand };
+        var girdiSeridi = new Panel { Dock = DockStyle.Bottom, Height = Px(70), Padding = new Padding(0, Px(8), 0, 0), BackColor = Renkler.Kart };
+        _gonder = new SimpleButton { Text = "Gönder", Dock = DockStyle.Right, Width = Px(100), Cursor = Cursors.Hand };
         _gonder.Appearance.Font = Fontlar.Kalin;
         _gonder.Appearance.BackColor = Renkler.Mavi;
         _gonder.Appearance.ForeColor = Color.White;
@@ -105,10 +106,10 @@ public class CekirdekZekaSayfasi : SayfaBase
             }
         };
         girdiSeridi.Controls.Add(_girdi);
-        girdiSeridi.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 8, BackColor = Renkler.Kart });
+        girdiSeridi.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Px(8), BackColor = Renkler.Kart });
         girdiSeridi.Controls.Add(_gonder);
 
-        _durum = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 6, 0, 0) };
+        _durum = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(6), 0, 0) };
         _durum.Appearance.Font = Fontlar.Kucuk;
         _durum.Appearance.ForeColor = Renkler.YaziSoluk;
 
@@ -126,7 +127,7 @@ public class CekirdekZekaSayfasi : SayfaBase
         var duzen = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 1, AutoSize = true, BackColor = Renkler.Kart };
 
         duzen.Controls.Add(Etiket("Bütçe (₺)"));
-        _butce = new SpinEdit { Dock = DockStyle.Top, Margin = new Padding(0, 2, 0, 10) };
+        _butce = new SpinEdit { Dock = DockStyle.Top, Margin = new Padding(0, Px(2), 0, Px(10)) };
         _butce.Properties.IsFloatValue = false;
         _butce.Properties.MinValue = 10_000;
         _butce.Properties.MaxValue = 300_000;
@@ -135,13 +136,13 @@ public class CekirdekZekaSayfasi : SayfaBase
         duzen.Controls.Add(_butce);
 
         duzen.Controls.Add(Etiket("Kullanım amacı"));
-        _amac = new ComboBoxEdit { Dock = DockStyle.Top, Margin = new Padding(0, 2, 0, 10) };
+        _amac = new ComboBoxEdit { Dock = DockStyle.Top, Margin = new Padding(0, Px(2), 0, Px(10)) };
         _amac.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
         _amac.Properties.Items.AddRange(Amaclar);
         _amac.SelectedIndex = 0;
         duzen.Controls.Add(_amac);
 
-        _onerButonu = new SimpleButton { Text = "Sistem öner", Dock = DockStyle.Top, Height = 36, Cursor = Cursors.Hand };
+        _onerButonu = new SimpleButton { Text = "Sistem öner", Dock = DockStyle.Top, Height = Px(36), Cursor = Cursors.Hand };
         _onerButonu.Appearance.Font = Fontlar.Kalin;
         _onerButonu.Appearance.BackColor = Renkler.Turkuaz;
         _onerButonu.Appearance.ForeColor = Renkler.Lacivert;
@@ -153,7 +154,7 @@ public class CekirdekZekaSayfasi : SayfaBase
             Dock = DockStyle.Fill,
             AutoSizeMode = LabelAutoSizeMode.None,
             AllowHtmlString = true,
-            Padding = new Padding(0, 14, 0, 0),
+            Padding = new Padding(0, Px(14), 0, 0),
             Text = "<color=#6B7280>Bütçeni ve amacını seç; Çekirdek Zekâ stoktaki ürünlerden uyumlu bir sistem hazırlasın. " +
                    "Önerilen sistem kod tarafında uyumluluk kontrolünden geçirilir.</color>"
         };
@@ -161,7 +162,7 @@ public class CekirdekZekaSayfasi : SayfaBase
         _oneriSonucu.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
         _oneriSonucu.Appearance.TextOptions.VAlignment = VertAlignment.Top;
 
-        _kasayaAktar = new SimpleButton { Text = "Sanal kasaya aktar", Dock = DockStyle.Bottom, Height = 40, Enabled = false, Cursor = Cursors.Hand };
+        _kasayaAktar = new SimpleButton { Text = "Sanal kasaya aktar", Dock = DockStyle.Bottom, Height = Px(40), Enabled = false, Cursor = Cursors.Hand };
         _kasayaAktar.Appearance.Font = Fontlar.Kalin;
         _kasayaAktar.Appearance.BackColor = Renkler.Lacivert;
         _kasayaAktar.Appearance.ForeColor = Color.White;
@@ -240,11 +241,11 @@ public class CekirdekZekaSayfasi : SayfaBase
     {
         // Satır = tam genişlikte şerit; balon onun içinde sola (asistan) veya sağa (kullanıcı) yaslanır.
         // Balonu Dock ile değil konumla yerleştiriyoruz: Dock=Left/Right balonun yüksekliğini satıra kilitliyordu.
-        var satir = new Panel { Height = 40, Margin = new Padding(0, 0, 0, 8), BackColor = Renkler.ArkaPlan, Tag = kullanici };
+        var satir = new Panel { Height = Px(40), Margin = new Padding(0, 0, 0, Px(8)), BackColor = Renkler.ArkaPlan, Tag = kullanici };
         var balon = new Panel
         {
             BackColor = kullanici ? Renkler.Mavi : Color.White,
-            Padding = new Padding(14, 10, 14, 10)
+            Padding = new Padding(Px(14), Px(10), Px(14), Px(10))
         };
 
         // Yükseklik otomatik değil; metne göre biz hesaplıyoruz (BalonuBoyutla)
@@ -257,7 +258,7 @@ public class CekirdekZekaSayfasi : SayfaBase
 
         if (!kullanici)
         {
-            var kim = new LabelControl { Text = "ÇEKİRDEK ZEKÂ", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 20 };
+            var kim = new LabelControl { Text = "ÇEKİRDEK ZEKÂ", Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = Px(20) };
             kim.Appearance.Font = Fontlar.KucukKalin;
             kim.Appearance.ForeColor = Renkler.TurkuazKoyu;
             balon.Controls.Add(kim);
@@ -290,14 +291,14 @@ public class CekirdekZekaSayfasi : SayfaBase
     /// <summary>Satırın genişliğini sohbet alanına, balonun yüksekliğini metnin satır sayısına göre ayarlar.</summary>
     private void BalonuBoyutla(Control satir)
     {
-        satir.Width = Math.Max(200, _mesajlar.ClientSize.Width - _mesajlar.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+        satir.Width = Math.Max(Px(200), _mesajlar.ClientSize.Width - _mesajlar.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
         if (satir.Controls.Count == 0 || satir.Controls[0] is not Panel balon || balon.Tag is not LabelControl yazi) return;
 
-        var genislik = Math.Min(680, (int)(satir.Width * 0.78));
+        var genislik = Math.Min(Px(680), (int)(satir.Width * 0.78));
         var yaziGenisligi = genislik - balon.Padding.Horizontal;
         var olcu = TextRenderer.MeasureText(yazi.Text ?? "", yazi.Appearance.Font, new Size(yaziGenisligi, int.MaxValue),
                                             TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
-        yazi.Height = olcu.Height + 8;
+        yazi.Height = olcu.Height + Px(8);
 
         var baslikYuksekligi = balon.Controls.Cast<Control>().Where(c => c != yazi).Sum(c => c.Height);
         var yukseklik = yazi.Height + baslikYuksekligi + balon.Padding.Vertical;

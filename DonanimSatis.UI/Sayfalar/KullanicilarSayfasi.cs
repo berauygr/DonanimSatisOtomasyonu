@@ -6,6 +6,7 @@ using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.Entities.Enums;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -74,7 +75,7 @@ public class KullanicilarSayfasi : SayfaBase
             }
         };
 
-        var butonlar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 50, Padding = new Padding(0, 10, 0, 0), BackColor = Renkler.Kart };
+        var butonlar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Px(50), Padding = new Padding(0, Px(10), 0, 0), BackColor = Renkler.Kart };
         butonlar.Controls.Add(Buton("+  Yeni kullanıcı", true, YeniKullanici));
         butonlar.Controls.Add(Buton("Şifre sıfırla", false, SifreSifirla));
         butonlar.Controls.Add(Buton("Aktif / pasif yap", false, AktiflikDegistir));
@@ -86,7 +87,7 @@ public class KullanicilarSayfasi : SayfaBase
         kart.Icerik.Controls.Add(butonlar);
         Controls.Add(kart);
 
-        var baslik = new LabelControl { Text = "Kullanıcılar", Dock = DockStyle.Top, Padding = new Padding(6, 6, 0, 10) };
+        var baslik = new LabelControl { Text = "Kullanıcılar", Dock = DockStyle.Top, Padding = new Padding(Px(6), Px(6), 0, Px(10)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
         Controls.Add(baslik);
@@ -94,7 +95,7 @@ public class KullanicilarSayfasi : SayfaBase
 
     private static SimpleButton Buton(string metin, bool birincil, Action islem)
     {
-        var buton = new SimpleButton { Text = metin, Height = 34, Width = 150, Margin = new Padding(0, 0, 8, 0), Cursor = Cursors.Hand };
+        var buton = new SimpleButton { Text = metin, Height = Px(34), Width = Px(150), Margin = new Padding(0, 0, Px(8), 0), Cursor = Cursors.Hand };
         if (birincil)
         {
             buton.Appearance.Font = Fontlar.Kalin;

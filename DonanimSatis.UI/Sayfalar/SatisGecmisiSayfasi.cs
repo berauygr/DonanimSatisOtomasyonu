@@ -7,6 +7,7 @@ using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Raporlar;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -58,12 +59,12 @@ public class SatisGecmisiSayfasi : SayfaBase
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(380)));
         govde.Controls.Add(TabloOlustur(), 0, 0);
         govde.Controls.Add(DetayOlustur(), 1, 0);
         Controls.Add(govde);
 
-        var baslik = new LabelControl { Text = "Satış Geçmişi", Dock = DockStyle.Top, Padding = new Padding(6, 6, 0, 10) };
+        var baslik = new LabelControl { Text = "Satış Geçmişi", Dock = DockStyle.Top, Padding = new Padding(Px(6), Px(6), 0, Px(10)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
         Controls.Add(baslik);
@@ -126,7 +127,7 @@ public class SatisGecmisiSayfasi : SayfaBase
         _baslik.Appearance.Font = new Font("Segoe UI Semibold", 13f);
         _baslik.Appearance.ForeColor = Renkler.Yazi;
 
-        _bilgi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, 4, 0, 10) };
+        _bilgi = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, Px(4), 0, Px(10)) };
         _bilgi.Appearance.Font = Fontlar.Normal;
         _bilgi.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
@@ -134,11 +135,11 @@ public class SatisGecmisiSayfasi : SayfaBase
         _kalemler.Appearance.Font = Fontlar.Normal;
         _kalemler.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-        _toplam = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, 12, 0, 0) };
+        _toplam = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, Px(12), 0, 0) };
         _toplam.Appearance.Font = new Font("Segoe UI Semibold", 13f);
         _toplam.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
 
-        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 46, ColumnCount = 2, BackColor = Renkler.Kart, Padding = new Padding(0, 8, 0, 0) };
+        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = Px(46), ColumnCount = 2, BackColor = Renkler.Kart, Padding = new Padding(0, Px(8), 0, 0) };
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         _onizle = new SimpleButton { Text = "Faturayı önizle", Dock = DockStyle.Fill, Cursor = Cursors.Hand };

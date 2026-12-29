@@ -9,6 +9,7 @@ using DevExpress.XtraGrid.Views.Grid;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -46,7 +47,7 @@ public class KarsilastirSayfasi : SayfaBase
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Margin = Padding.Empty };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(380)));
         govde.Controls.Add(TabloOlustur(), 0, 0);
         govde.Controls.Add(ZekaOlustur(), 1, 0);
         Controls.Add(govde);
@@ -57,16 +58,16 @@ public class KarsilastirSayfasi : SayfaBase
 
     private Control UstSeritOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 140, Padding = new Padding(6, 4, 6, 0) };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(140), Padding = new Padding(Px(6), Px(4), Px(6), 0) };
 
-        var baslik = new LabelControl { Text = "Karşılaştır", Location = new Point(6, 6) };
+        var baslik = new LabelControl { Text = "Karşılaştır", Location = new Point(Px(6), Px(6)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
-        var aciklama = new LabelControl { Text = "Aynı kategoriden en fazla üç ürünü yan yana koy; her satırdaki en iyi değer yeşil görünür.", Location = new Point(150, 17) };
+        var aciklama = new LabelControl { Text = "Aynı kategoriden en fazla üç ürünü yan yana koy; her satırdaki en iyi değer yeşil görünür.", Location = new Point(Px(150), Px(17)) };
         aciklama.Appearance.ForeColor = Renkler.YaziSoluk;
 
         // GrowAndShrink: panel düğmeler kadar küçülsün. (Varsayılan GrowOnly'de 100 px yüksek kalıp alttaki seçicileri örtüyordu.)
-        var filtreler = new FlowLayoutPanel { Location = new Point(6, 52), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+        var filtreler = new FlowLayoutPanel { Location = new Point(Px(6), Px(52)), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         foreach (var kategori in Kategoriler)
         {
             var dugme = new CheckButton
@@ -74,9 +75,9 @@ public class KarsilastirSayfasi : SayfaBase
                 Text = kategori,
                 GroupIndex = 3,
                 Checked = kategori == _kategori,
-                Height = 30,
-                Width = TextRenderer.MeasureText(kategori, Fontlar.Normal).Width + 30,
-                Margin = new Padding(0, 0, 6, 0),
+                Height = Px(30),
+                Width = TextRenderer.MeasureText(kategori, Fontlar.Normal).Width + Px(30),
+                Margin = new Padding(0, 0, Px(6), 0),
                 Cursor = Cursors.Hand
             };
             dugme.CheckedChanged += (_, _) =>
@@ -91,7 +92,7 @@ public class KarsilastirSayfasi : SayfaBase
         // Seçicileri otomatik yerleşim paneli yerine sabit konumlara koyuyoruz (panel seçili kutuları daraltıyordu)
         for (var i = 0; i < _seciciler.Length; i++)
         {
-            var secici = new LookUpEdit { Location = new Point(6 + i * 310, 96), Size = new Size(300, 30) };
+            var secici = new LookUpEdit { Location = new Point(Px(6 + i * 310), Px(96)), Size = new Size(Px(300), Px(30)) };
             secici.Properties.AutoHeight = false;
             secici.Properties.DisplayMember = "Ad";
             secici.Properties.ValueMember = "Id";
@@ -144,7 +145,7 @@ public class KarsilastirSayfasi : SayfaBase
             }
         };
 
-        _kasaButonlari = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 8, 0, 0), BackColor = Renkler.Kart };
+        _kasaButonlari = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Px(44), Padding = new Padding(0, Px(8), 0, 0), BackColor = Renkler.Kart };
 
         kart.Icerik.Controls.Add(_tablo);
         kart.Icerik.Controls.Add(_kasaButonlari);
@@ -154,13 +155,13 @@ public class KarsilastirSayfasi : SayfaBase
     private Control ZekaOlustur()
     {
         var kart = new Kart("Çekirdek Zekâ: kime uygun?");
-        _sorButonu = new SimpleButton { Text = "Karşılaştırmayı yorumla", Dock = DockStyle.Top, Height = 38, Cursor = Cursors.Hand };
+        _sorButonu = new SimpleButton { Text = "Karşılaştırmayı yorumla", Dock = DockStyle.Top, Height = Px(38), Cursor = Cursors.Hand };
         _sorButonu.Appearance.Font = Fontlar.Kalin;
         _sorButonu.Appearance.BackColor = Renkler.Turkuaz;
         _sorButonu.Appearance.ForeColor = Renkler.Lacivert;
         _sorButonu.Click += async (_, _) => await YorumlaAsync();
 
-        _yorum = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Padding = new Padding(0, 12, 0, 0) };
+        _yorum = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Padding = new Padding(0, Px(12), 0, 0) };
         _yorum.Appearance.Font = Fontlar.Normal;
         _yorum.Appearance.ForeColor = Renkler.YaziSoluk;
         _yorum.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
@@ -282,7 +283,7 @@ public class KarsilastirSayfasi : SayfaBase
         foreach (var u in urunler)
         {
             var urun = u;
-            var dugme = new SimpleButton { Text = $"Kasaya tak: {Kisalt(urun.ToString(), 24)}", Height = 30, Width = 270, Margin = new Padding(0, 0, 8, 0), Enabled = urun.StoktaVarMi, Cursor = Cursors.Hand };
+            var dugme = new SimpleButton { Text = $"Kasaya tak: {Kisalt(urun.ToString(), 24)}", Height = Px(30), Width = Px(270), Margin = new Padding(0, 0, Px(8), 0), Enabled = urun.StoktaVarMi, Cursor = Cursors.Hand };
             dugme.Click += (_, _) => { PaylasilanKasa.Kasa.Tak(urun); SayfaAc(SayfaTuru.SanalKasa); };
             _kasaButonlari.Controls.Add(dugme);
         }

@@ -5,6 +5,7 @@ using DevExpress.XtraGrid.Views.Tile;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -75,7 +76,7 @@ public class UrunlerSayfasi : SayfaBase
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(340)));
         govde.Controls.Add(GaleriOlustur(), 0, 0);
         govde.Controls.Add(DetayOlustur(), 1, 0);
 
@@ -87,28 +88,28 @@ public class UrunlerSayfasi : SayfaBase
 
     private Control UstSeritOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 96, Padding = new Padding(6, 4, 6, 0) };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(96), Padding = new Padding(Px(6), Px(4), Px(6), 0) };
 
-        var baslik = new LabelControl { Text = "Ürünler", Location = new Point(6, 6) };
+        var baslik = new LabelControl { Text = "Ürünler", Location = new Point(Px(6), Px(6)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
 
-        _sayac = new LabelControl { Location = new Point(110, 16) };
+        _sayac = new LabelControl { Location = new Point(Px(110), Px(16)) };
         _sayac.Appearance.Font = Fontlar.Normal;
         _sayac.Appearance.ForeColor = Renkler.YaziSoluk;
 
-        var yeniUrun = new SimpleButton { Text = "+  Yeni ürün", Size = new Size(120, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
+        var yeniUrun = new SimpleButton { Text = "+  Yeni ürün", Size = new Size(Px(120), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
         yeniUrun.Appearance.Font = Fontlar.Kalin;
         yeniUrun.Appearance.BackColor = Renkler.Mavi;
         yeniUrun.Appearance.ForeColor = Color.White;
         yeniUrun.Click += (_, _) => UrunFormuAc(null);
 
-        var arama = new SearchControl { Size = new Size(280, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        var arama = new SearchControl { Size = new Size(Px(280), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right };
         arama.Properties.NullValuePrompt = "Ürün, marka veya özellik ara...";
         arama.Properties.AutoHeight = false;
 
         // Kategori filtre düğmeleri (aynı GroupIndex: aynı anda biri seçili)
-        var filtreler = new FlowLayoutPanel { Location = new Point(6, 52), AutoSize = true, WrapContents = false };
+        var filtreler = new FlowLayoutPanel { Location = new Point(Px(6), Px(52)), AutoSize = true, WrapContents = false };
         filtreler.Controls.Add(FiltreDugmesi("Tümü", null, true));
         foreach (var kategori in Kategoriler)
             filtreler.Controls.Add(FiltreDugmesi(kategori, kategori, false));
@@ -116,8 +117,8 @@ public class UrunlerSayfasi : SayfaBase
         serit.Controls.AddRange(new Control[] { baslik, _sayac, yeniUrun, arama, filtreler });
         serit.Resize += (_, _) =>
         {
-            yeniUrun.Location = new Point(serit.Width - yeniUrun.Width - 6, 6);
-            arama.Location = new Point(yeniUrun.Left - arama.Width - 10, 6);
+            yeniUrun.Location = new Point(serit.Width - yeniUrun.Width - Px(6), Px(6));
+            arama.Location = new Point(yeniUrun.Left - arama.Width - Px(10), Px(6));
         };
 
         // Arama kutusu galeriye bağlanır; filtrelemeyi DevExpress kendisi yapar
@@ -132,9 +133,9 @@ public class UrunlerSayfasi : SayfaBase
             Text = metin,
             GroupIndex = 2,
             Checked = secili,
-            Height = 30,
-            Width = TextRenderer.MeasureText(metin, Fontlar.Normal).Width + 30,
-            Margin = new Padding(0, 0, 6, 0),
+            Height = Px(30),
+            Width = TextRenderer.MeasureText(metin, Fontlar.Normal).Width + Px(30),
+            Margin = new Padding(0, 0, Px(6), 0),
             Cursor = Cursors.Hand
         };
         dugme.CheckedChanged += (_, _) =>
@@ -148,14 +149,14 @@ public class UrunlerSayfasi : SayfaBase
 
     private Control GaleriOlustur()
     {
-        _galeri = new GridControl { Dock = DockStyle.Fill, Margin = new Padding(6) };
+        _galeri = new GridControl { Dock = DockStyle.Fill, Margin = new Padding(Px(6)) };
         _kartlar = new TileView(_galeri);
         _galeri.MainView = _kartlar;
 
         _kartlar.OptionsTiles.Orientation = Orientation.Vertical;
-        _kartlar.OptionsTiles.ItemSize = new Size(292, 150);
-        _kartlar.OptionsTiles.IndentBetweenItems = 12;
-        _kartlar.OptionsTiles.Padding = new Padding(10);
+        _kartlar.OptionsTiles.ItemSize = new Size(Px(292), Px(150));
+        _kartlar.OptionsTiles.IndentBetweenItems = Px(12);
+        _kartlar.OptionsTiles.Padding = new Padding(Px(10));
         _kartlar.OptionsTiles.ItemPadding = new Padding(14, 12, 14, 10);
         _kartlar.Appearance.EmptySpace.BackColor = Renkler.ArkaPlan;
         _kartlar.Appearance.ItemNormal.BackColor = Color.White;
@@ -167,16 +168,16 @@ public class UrunlerSayfasi : SayfaBase
         var resim = TileOgesi(nameof(UrunKartiSatiri.Resim));
         resim.ImageAlignment = TileItemContentAlignment.Manual;
         resim.ImageLocation = new Point(0, 0);
-        resim.ImageSize = new Size(64, 44);
+        resim.ImageSize = new Size(Px(64), Px(44));
         resim.ImageScaleMode = TileItemImageScaleMode.ZoomInside;
 
-        TileOgesi(nameof(UrunKartiSatiri.Kategori), new Point(76, 2), Fontlar.KucukKalin, Renkler.YaziSoluk);
+        TileOgesi(nameof(UrunKartiSatiri.Kategori), new Point(Px(76), Px(2)), Fontlar.KucukKalin, Renkler.YaziSoluk);
         var stokIndeksi = _kartlar.TileTemplate.Count; // eklenecek öğenin sırası
-        TileOgesi(nameof(UrunKartiSatiri.Stok), new Point(76, 22), Fontlar.KucukKalin, Renkler.Yazi);
-        TileOgesi(nameof(UrunKartiSatiri.Baslik), new Point(0, 54), Fontlar.Kalin, Renkler.Yazi);
-        TileOgesi(nameof(UrunKartiSatiri.Ozet), new Point(0, 76), Fontlar.Kucuk, Renkler.YaziSoluk);
-        TileOgesi(nameof(UrunKartiSatiri.Fiyat), new Point(0, 100), new Font("Segoe UI Semibold", 12f), Renkler.Yazi);
-        TileOgesi(nameof(UrunKartiSatiri.Puan), new Point(140, 104), Fontlar.Kucuk, Renkler.TuruncuKoyu);
+        TileOgesi(nameof(UrunKartiSatiri.Stok), new Point(Px(76), Px(22)), Fontlar.KucukKalin, Renkler.Yazi);
+        TileOgesi(nameof(UrunKartiSatiri.Baslik), new Point(0, Px(54)), Fontlar.Kalin, Renkler.Yazi);
+        TileOgesi(nameof(UrunKartiSatiri.Ozet), new Point(0, Px(76)), Fontlar.Kucuk, Renkler.YaziSoluk);
+        TileOgesi(nameof(UrunKartiSatiri.Fiyat), new Point(0, Px(100)), new Font("Segoe UI Semibold", 12f), Renkler.Yazi);
+        TileOgesi(nameof(UrunKartiSatiri.Puan), new Point(Px(140), Px(104)), Fontlar.Kucuk, Renkler.TuruncuKoyu);
 
         // Her kartın stok yazısını kendi rengine boya (tükendi kırmızı, azaldı turuncu, var yeşil)
         _kartlar.ItemCustomize += (_, e) =>
@@ -210,7 +211,7 @@ public class UrunlerSayfasi : SayfaBase
     {
         var kart = new Kart("Ürün ayrıntısı");
 
-        _detayResim = new PictureBox { Dock = DockStyle.Top, Height = 104, SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Renkler.Kart };
+        _detayResim = new PictureBox { Dock = DockStyle.Top, Height = Px(104), SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Renkler.Kart };
 
         _detayKategori = DetayEtiketi(Fontlar.KucukKalin, Renkler.YaziSoluk, 8);
         _detayAd = DetayEtiketi(new Font("Segoe UI Semibold", 13f), Renkler.Yazi, 2);
@@ -222,7 +223,7 @@ public class UrunlerSayfasi : SayfaBase
         _detayYorumlar = DetayEtiketi(Fontlar.Kucuk, Renkler.YaziSoluk, 12);
         _detayYorumlar.AllowHtmlString = true;
 
-        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 84, ColumnCount = 2, RowCount = 2, BackColor = Renkler.Kart };
+        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = Px(84), ColumnCount = 2, RowCount = 2, BackColor = Renkler.Kart };
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         butonlar.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
@@ -262,7 +263,7 @@ public class UrunlerSayfasi : SayfaBase
 
     private static LabelControl DetayEtiketi(Font font, Color renk, int ustBosluk)
     {
-        var etiket = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, ustBosluk, 0, 0) };
+        var etiket = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(ustBosluk), 0, 0) };
         etiket.Appearance.Font = font;
         etiket.Appearance.ForeColor = renk;
         etiket.Appearance.TextOptions.WordWrap = WordWrap.Wrap;

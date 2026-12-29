@@ -91,3 +91,14 @@ ama kullanıcı her seferinde elle tekrar denemek zorunda kalıyordu.
 **Çözüm:** Geçici sunucu hatalarında (503, 500, 502, 504) istek 2 ve 4 saniye arayla otomatik tekrar gönderiliyor.
 Yine olmazsa appsettings'teki yedek modele (`Gemini:YedekModel`) geçiliyor. Hepsi başarısız olursa kullanıcıya
 Türkçe ve anlaşılır bir mesaj gösteriliyor.
+
+## Laptop ekranında yazıların üst üste binmesi (ekran ölçeği)
+
+**Sorun:** Uygulama monitörde (%100 ölçek) düzgündü, laptopta (%150 ölçek) yazılar üst üste biniyordu. Windows ölçeği
+yazı tiplerini büyütüyor, ama kodda piksel olarak verdiğimiz konum ve boyutlar aynı kalıyordu.
+
+**Denenen ama yetmeyen:** Uygulamayı `DpiUnaware` yapmak düzeni düzeltti, fakat Windows pencereyi resim gibi büyüttüğü için
+yazılar bulanık göründü.
+
+**Çözüm:** `Tema/Olcek.cs` sınıfındaki `Px()` metodu piksel değerlerini ekranın ölçeğiyle çarpıyor (%150'de `Px(100)` = 150).
+Tüm ekranlardaki konum ve boyutlar `Px()` ile yazıldı; `SystemAware` modunda yazılar da net kalıyor.

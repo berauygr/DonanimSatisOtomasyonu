@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Tema;
 
@@ -11,7 +12,7 @@ public class KpiKarti : Kart
     public KpiKarti(string baslik, Color vurgu) : base(baslik)
     {
         // Sol kenardaki renkli şerit kartı diğerlerinden ayırır
-        Controls.Add(new Panel { Dock = DockStyle.Left, Width = 4, BackColor = vurgu });
+        Controls.Add(new Panel { Dock = DockStyle.Left, Width = Px(4), BackColor = vurgu });
 
         _deger = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical };
         _deger.Appearance.Font = Fontlar.BuyukSayi;
@@ -21,7 +22,7 @@ public class KpiKarti : Kart
         _aciklama.Appearance.Font = Fontlar.Kucuk;
         _aciklama.Appearance.ForeColor = Renkler.YaziSoluk;
 
-        Icerik.Padding = new Padding(14, 0, 14, 8);
+        Icerik.Padding = new Padding(Px(14), 0, Px(14), Px(8));
         Icerik.Controls.Add(_aciklama);
         Icerik.Controls.Add(_deger);
     }

@@ -6,6 +6,7 @@ using DevExpress.XtraGrid.Views.Grid;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -66,7 +67,7 @@ public class MusterilerSayfasi : SayfaBase
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 400));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(400)));
         govde.Controls.Add(TabloOlustur(), 0, 0);
         govde.Controls.Add(DetayOlustur(), 1, 0);
         Controls.Add(govde);
@@ -77,19 +78,19 @@ public class MusterilerSayfasi : SayfaBase
 
     private Control UstSeritOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(6, 4, 6, 0) };
-        var baslik = new LabelControl { Text = "Müşteriler", Location = new Point(6, 6) };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(54), Padding = new Padding(Px(6), Px(4), Px(6), 0) };
+        var baslik = new LabelControl { Text = "Müşteriler", Location = new Point(Px(6), Px(6)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
 
-        var yeni = new SimpleButton { Text = "+  Yeni müşteri", Size = new Size(140, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
+        var yeni = new SimpleButton { Text = "+  Yeni müşteri", Size = new Size(Px(140), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
         yeni.Appearance.Font = Fontlar.Kalin;
         yeni.Appearance.BackColor = Renkler.Mavi;
         yeni.Appearance.ForeColor = Color.White;
         yeni.Click += (_, _) => FormAc(null);
 
         serit.Controls.AddRange(new Control[] { baslik, yeni });
-        serit.Resize += (_, _) => yeni.Location = new Point(serit.Width - yeni.Width - 6, 8);
+        serit.Resize += (_, _) => yeni.Location = new Point(serit.Width - yeni.Width - Px(6), Px(8));
         return serit;
     }
 
@@ -140,17 +141,17 @@ public class MusterilerSayfasi : SayfaBase
     {
         var kart = new Kart("Müşteri kartı");
 
-        var ust = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Renkler.Kart };
-        _avatar = new LabelControl { AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(52, 52), Location = new Point(0, 4) };
+        var ust = new Panel { Dock = DockStyle.Top, Height = Px(64), BackColor = Renkler.Kart };
+        _avatar = new LabelControl { AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(Px(52), Px(52)), Location = new Point(0, Px(4)) };
         _avatar.Appearance.Font = new Font("Segoe UI Semibold", 15f);
         _avatar.Appearance.BackColor = Renkler.Turkuaz;
         _avatar.Appearance.ForeColor = Renkler.Lacivert;
         _avatar.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
         _avatar.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-        _ad = new LabelControl { Location = new Point(64, 8) };
+        _ad = new LabelControl { Location = new Point(Px(64), Px(8)) };
         _ad.Appearance.Font = new Font("Segoe UI Semibold", 13f);
         _ad.Appearance.ForeColor = Renkler.Yazi;
-        _iletisim = new LabelControl { Location = new Point(64, 34) };
+        _iletisim = new LabelControl { Location = new Point(Px(64), Px(34)) };
         _iletisim.Appearance.Font = Fontlar.Kucuk;
         _iletisim.Appearance.ForeColor = Renkler.YaziSoluk;
         ust.Controls.AddRange(new Control[] { _avatar, _ad, _iletisim });
@@ -161,8 +162,8 @@ public class MusterilerSayfasi : SayfaBase
         _gecmis.AllowHtmlString = true;
 
         // Çekirdek Zekâ önerisi kutusu
-        var zekaKutusu = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.TurkuazAcik, Padding = new Padding(12, 10, 12, 10), Margin = new Padding(0, 10, 0, 0) };
-        var zekaBaslik = new LabelControl { Text = "ÇEKİRDEK ZEKÂ · MÜŞTERİYE ÖZEL ÖNERİ", Dock = DockStyle.Top, Padding = new Padding(0, 0, 0, 6) };
+        var zekaKutusu = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.TurkuazAcik, Padding = new Padding(Px(12), Px(10), Px(12), Px(10)), Margin = new Padding(0, Px(10), 0, 0) };
+        var zekaBaslik = new LabelControl { Text = "ÇEKİRDEK ZEKÂ · MÜŞTERİYE ÖZEL ÖNERİ", Dock = DockStyle.Top, Padding = new Padding(0, 0, 0, Px(6)) };
         zekaBaslik.Appearance.Font = Fontlar.KucukKalin;
         zekaBaslik.Appearance.ForeColor = Renkler.TurkuazKoyu;
         _oneri = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None };
@@ -170,7 +171,7 @@ public class MusterilerSayfasi : SayfaBase
         _oneri.Appearance.ForeColor = Renkler.Yazi;
         _oneri.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
         _oneri.Appearance.TextOptions.VAlignment = VertAlignment.Top;
-        _oneriButonu = new SimpleButton { Text = "Öneri hazırla", Dock = DockStyle.Bottom, Height = 34, Cursor = Cursors.Hand };
+        _oneriButonu = new SimpleButton { Text = "Öneri hazırla", Dock = DockStyle.Bottom, Height = Px(34), Cursor = Cursors.Hand };
         _oneriButonu.Appearance.Font = Fontlar.Kalin;
         _oneriButonu.Appearance.BackColor = Renkler.Turkuaz;
         _oneriButonu.Appearance.ForeColor = Renkler.Lacivert;
@@ -179,7 +180,7 @@ public class MusterilerSayfasi : SayfaBase
         zekaKutusu.Controls.Add(zekaBaslik);
         zekaKutusu.Controls.Add(_oneriButonu);
 
-        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 46, ColumnCount = 2, BackColor = Renkler.Kart, Padding = new Padding(0, 8, 0, 0) };
+        var butonlar = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = Px(46), ColumnCount = 2, BackColor = Renkler.Kart, Padding = new Padding(0, Px(8), 0, 0) };
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         butonlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         _duzenle = new SimpleButton { Text = "Düzenle", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
@@ -200,7 +201,7 @@ public class MusterilerSayfasi : SayfaBase
 
     private static LabelControl Etiket(Font font, int ustBosluk)
     {
-        var etiket = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, ustBosluk, 0, 0) };
+        var etiket = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(ustBosluk), 0, 0) };
         etiket.Appearance.Font = font;
         etiket.Appearance.ForeColor = Renkler.Yazi;
         etiket.Appearance.TextOptions.WordWrap = WordWrap.Wrap;

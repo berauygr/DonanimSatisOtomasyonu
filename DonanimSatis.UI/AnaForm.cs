@@ -6,6 +6,7 @@ using DevExpress.XtraEditors;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.UI.Sayfalar;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI;
 
@@ -41,8 +42,10 @@ public class AnaForm : FluentDesignForm
         SuspendLayout();
 
         Text = "YONGA · Donanım Satış Otomasyonu";
-        ClientSize = new Size(1280, 800);
-        MinimumSize = new Size(1100, 700);
+        // Ölçeklenen boyut küçük ekranda ekranı aşmasın
+        var ekran = Screen.PrimaryScreen.WorkingArea;
+        ClientSize = new Size(Math.Min(Px(1280), ekran.Width), Math.Min(Px(800), ekran.Height));
+        MinimumSize = new Size(Math.Min(Px(1100), ekran.Width), Math.Min(Px(700), ekran.Height));
         StartPosition = FormStartPosition.CenterScreen;
 
         _cubukYoneticisi = new FluentFormDefaultManager(_bilesenler);
@@ -73,7 +76,7 @@ public class AnaForm : FluentDesignForm
 
     private Control SolPanelOlustur()
     {
-        var sol = new Panel { Dock = DockStyle.Left, Width = 240, BackColor = Renkler.Lacivert };
+        var sol = new Panel { Dock = DockStyle.Left, Width = Px(240), BackColor = Renkler.Lacivert };
 
         _menu = new AccordionControl
         {
@@ -154,15 +157,15 @@ public class AnaForm : FluentDesignForm
 
     private Control MarkaSeridiOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 68, BackColor = Renkler.Lacivert };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(68), BackColor = Renkler.Lacivert };
 
-        var logo = new SvgImageBox { SvgImage = SvgIkonlar.Logo, SizeMode = SvgImageSizeMode.Zoom, Size = new Size(32, 32), Location = new Point(16, 18), BackColor = Renkler.Lacivert };
+        var logo = new SvgImageBox { SvgImage = SvgIkonlar.Logo, SizeMode = SvgImageSizeMode.Zoom, Size = new Size(Px(32), Px(32)), Location = new Point(Px(16), Px(18)), BackColor = Renkler.Lacivert };
 
-        var marka = new LabelControl { Text = "YONGA", Location = new Point(56, 14) };
+        var marka = new LabelControl { Text = "YONGA", Location = new Point(Px(56), Px(14)) };
         marka.Appearance.Font = new Font("Segoe UI Semibold", 14f);
         marka.Appearance.ForeColor = Color.White;
 
-        var altYazi = new LabelControl { Text = "Donanım && Sistem", Location = new Point(57, 40) };
+        var altYazi = new LabelControl { Text = "Donanım && Sistem", Location = new Point(Px(57), Px(40)) };
         altYazi.Appearance.Font = Fontlar.Kucuk;
         altYazi.Appearance.ForeColor = Renkler.MenuGrup;
 
@@ -173,7 +176,7 @@ public class AnaForm : FluentDesignForm
     private Control KullaniciSeridiOlustur()
     {
         var kullanici = Oturum.AktifKullanici;
-        var serit = new Panel { Dock = DockStyle.Bottom, Height = 64, BackColor = Renkler.Lacivert };
+        var serit = new Panel { Dock = DockStyle.Bottom, Height = Px(64), BackColor = Renkler.Lacivert };
         serit.Paint += (_, e) =>
         {
             using var kalem = new Pen(Renkler.LacivertCizgi);
@@ -184,8 +187,8 @@ public class AnaForm : FluentDesignForm
         {
             Text = Bicim.BasHarfler(kullanici?.AdSoyad),
             AutoSizeMode = LabelAutoSizeMode.None,
-            Size = new Size(34, 34),
-            Location = new Point(14, 15)
+            Size = new Size(Px(34), Px(34)),
+            Location = new Point(Px(14), Px(15))
         };
         avatar.Appearance.Font = Fontlar.Kalin;
         avatar.Appearance.BackColor = Oturum.AdminMi ? Renkler.Turkuaz : Renkler.Yesil;
@@ -193,18 +196,18 @@ public class AnaForm : FluentDesignForm
         avatar.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
         avatar.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
 
-        var ad = new LabelControl { Text = kullanici?.AdSoyad ?? "", Location = new Point(58, 14) };
+        var ad = new LabelControl { Text = kullanici?.AdSoyad ?? "", Location = new Point(Px(58), Px(14)) };
         ad.Appearance.Font = Fontlar.Kalin;
         ad.Appearance.ForeColor = Color.White;
 
-        var rol = new LabelControl { Text = Oturum.AdminMi ? "Yönetici" : "Satış personeli", Location = new Point(58, 34) };
+        var rol = new LabelControl { Text = Oturum.AdminMi ? "Yönetici" : "Satış personeli", Location = new Point(Px(58), Px(34)) };
         rol.Appearance.Font = Fontlar.Kucuk;
         rol.Appearance.ForeColor = Renkler.MenuGrup;
 
         var cikis = new SimpleButton
         {
-            Size = new Size(34, 34),
-            Location = new Point(194, 15),
+            Size = new Size(Px(34), Px(34)),
+            Location = new Point(Px(194), Px(15)),
             Cursor = Cursors.Hand,
             PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light,
             ToolTip = "Oturumu kapat"

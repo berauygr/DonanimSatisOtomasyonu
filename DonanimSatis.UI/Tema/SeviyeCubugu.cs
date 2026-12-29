@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Tema;
 
@@ -28,7 +29,7 @@ public class SeviyeCubugu : Control
     public SeviyeCubugu()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-        Height = 42;
+        Height = Px(42);
         BackColor = Color.White;
     }
 
@@ -38,8 +39,8 @@ public class SeviyeCubugu : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(BackColor);
 
-        const int cubukY = 6;
-        const int cubukH = 12;
+        var cubukY = Px(6);
+        var cubukH = Px(12);
         var genislik = Width - 2;
 
         float X(int deger) => 1 + genislik * Math.Min(deger, Maksimum) / (float)Maksimum;
@@ -54,17 +55,17 @@ public class SeviyeCubugu : Control
         {
             var x = X(_deger);
             using var ibre = new SolidBrush(Renkler.Yazi);
-            g.FillRectangle(ibre, x - 1.5f, cubukY - 5, 3, cubukH + 10);
+            g.FillRectangle(ibre, x - Px(3) / 2f, cubukY - Px(5), Px(3), cubukH + Px(10));
         }
 
         // Etiketler
         using var yazi = new SolidBrush(Renkler.YaziSoluk);
         var f = Fontlar.Kucuk;
-        g.DrawString("Düşük", f, yazi, 0, cubukY + cubukH + 6);
-        Ortala(g, $"{AltSinir} W", f, yazi, X(AltSinir), cubukY + cubukH + 6);
-        Ortala(g, $"{UstSinir} W", f, yazi, X(UstSinir), cubukY + cubukH + 6);
+        g.DrawString("Düşük", f, yazi, 0, cubukY + cubukH + Px(6));
+        Ortala(g, $"{AltSinir} W", f, yazi, X(AltSinir), cubukY + cubukH + Px(6));
+        Ortala(g, $"{UstSinir} W", f, yazi, X(UstSinir), cubukY + cubukH + Px(6));
         var yuksek = g.MeasureString("Yüksek", f);
-        g.DrawString("Yüksek", f, yazi, Width - yuksek.Width, cubukY + cubukH + 6);
+        g.DrawString("Yüksek", f, yazi, Width - yuksek.Width, cubukY + cubukH + Px(6));
     }
 
     private static void Ortala(Graphics g, string metin, Font f, Brush b, float x, float y)

@@ -5,6 +5,7 @@ using DevExpress.XtraEditors.Controls;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI;
 
@@ -49,7 +50,7 @@ public class UrunForm : XtraForm
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(500, 660);
+        ClientSize = new Size(Px(500), Px(660));
 
         ArayuzuOlustur();
         Doldur();
@@ -59,8 +60,8 @@ public class UrunForm : XtraForm
 
     private void ArayuzuOlustur()
     {
-        var ana = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(18, 14, 18, 8), AutoScroll = true };
-        ana.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+        var ana = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(Px(18), Px(14), Px(18), Px(8)), AutoScroll = true };
+        ana.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(170)));
         ana.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
         _kategori = new ComboBoxEdit();
@@ -78,7 +79,7 @@ public class UrunForm : XtraForm
         _ad = new TextEdit();
         _fiyat = SayiDuzenleyicisi(ondalikli: true, en: 1, enCok: 1_000_000, artis: 100);
         _stok = SayiDuzenleyicisi(ondalikli: false, en: 0, enCok: 100_000, artis: 1);
-        _aciklama = new MemoEdit { Height = 60 };
+        _aciklama = new MemoEdit { Height = Px(60) };
 
         Satir(ana, "Kategori", _kategori);
         Satir(ana, "Marka", _marka);
@@ -87,25 +88,25 @@ public class UrunForm : XtraForm
         Satir(ana, "Stok", _stok);
         Satir(ana, "Açıklama", _aciklama, 66);
 
-        var ayrac = new LabelControl { Text = "TÜRE ÖZEL BİLGİLER", Padding = new Padding(0, 14, 0, 4) };
+        var ayrac = new LabelControl { Text = "TÜRE ÖZEL BİLGİLER", Padding = new Padding(0, Px(14), 0, Px(4)) };
         ayrac.Appearance.Font = Fontlar.KucukKalin;
         ayrac.Appearance.ForeColor = Renkler.TurkuazKoyu;
         ana.Controls.Add(ayrac);
         ana.SetColumnSpan(ayrac, 2);
 
         _ozelAlanlar = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, Margin = Padding.Empty };
-        _ozelAlanlar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+        _ozelAlanlar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(170)));
         _ozelAlanlar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         ana.Controls.Add(_ozelAlanlar);
         ana.SetColumnSpan(_ozelAlanlar, 2);
 
-        var altSerit = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(14, 10, 14, 10) };
-        var kaydet = new SimpleButton { Text = "Kaydet", Size = new Size(110, 34) };
+        var altSerit = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Px(56), FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(Px(14), Px(10), Px(14), Px(10)) };
+        var kaydet = new SimpleButton { Text = "Kaydet", Size = new Size(Px(110), Px(34)) };
         kaydet.Appearance.Font = Fontlar.Kalin;
         kaydet.Appearance.BackColor = Renkler.Mavi;
         kaydet.Appearance.ForeColor = Color.White;
         kaydet.Click += (_, _) => Kaydet();
-        var vazgec = new SimpleButton { Text = "Vazgeç", Size = new Size(100, 34), DialogResult = DialogResult.Cancel };
+        var vazgec = new SimpleButton { Text = "Vazgeç", Size = new Size(Px(100), Px(34)), DialogResult = DialogResult.Cancel };
         altSerit.Controls.Add(kaydet);
         altSerit.Controls.Add(vazgec);
 
@@ -117,13 +118,13 @@ public class UrunForm : XtraForm
 
     private static void Satir(TableLayoutPanel tablo, string etiket, Control duzenleyici, int yukseklik = 30)
     {
-        var lbl = new LabelControl { Text = etiket, Padding = new Padding(0, 6, 0, 0) };
+        var lbl = new LabelControl { Text = etiket, Padding = new Padding(0, Px(6), 0, 0) };
         lbl.Appearance.Font = Fontlar.Normal;
         lbl.Appearance.ForeColor = Renkler.Yazi;
 
         duzenleyici.Dock = DockStyle.Fill;
-        duzenleyici.Margin = new Padding(0, 3, 0, 3);
-        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, yukseklik + 6));
+        duzenleyici.Margin = new Padding(0, Px(3), 0, Px(3));
+        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(yukseklik + 6)));
         tablo.Controls.Add(lbl);
         tablo.Controls.Add(duzenleyici);
     }

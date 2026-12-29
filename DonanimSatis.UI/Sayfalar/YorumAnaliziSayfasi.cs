@@ -6,6 +6,7 @@ using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
 using XC = DevExpress.XtraCharts;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -68,7 +69,7 @@ public class YorumAnaliziSayfasi : SayfaBase
     public YorumAnaliziSayfasi()
     {
         var duzen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
+        duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(112)));
         duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var kpi = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Margin = Padding.Empty };
@@ -84,7 +85,7 @@ public class YorumAnaliziSayfasi : SayfaBase
 
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Margin = Padding.Empty };
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 400));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(400)));
         govde.Controls.Add(TabloOlustur(), 0, 0);
         govde.Controls.Add(AnalizOlustur(), 1, 0);
 
@@ -96,12 +97,12 @@ public class YorumAnaliziSayfasi : SayfaBase
 
     private Control UstSeritOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(6, 4, 6, 0) };
-        var baslik = new LabelControl { Text = "Yorum Analizi", Location = new Point(6, 6) };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(54), Padding = new Padding(Px(6), Px(4), Px(6), 0) };
+        var baslik = new LabelControl { Text = "Yorum Analizi", Location = new Point(Px(6), Px(6)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
 
-        var ekle = new SimpleButton { Text = "+  Yorum ekle", Size = new Size(130, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
+        var ekle = new SimpleButton { Text = "+  Yorum ekle", Size = new Size(Px(130), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand };
         ekle.Appearance.Font = Fontlar.Kalin;
         ekle.Appearance.BackColor = Renkler.Mavi;
         ekle.Appearance.ForeColor = Color.White;
@@ -111,15 +112,15 @@ public class YorumAnaliziSayfasi : SayfaBase
             if (form.ShowDialog(FindForm()) == DialogResult.OK) Yenile();
         };
 
-        var sil = new SimpleButton { Text = "Seçili yorumu sil", Size = new Size(140, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand, Visible = Oturum.AdminMi };
+        var sil = new SimpleButton { Text = "Seçili yorumu sil", Size = new Size(Px(140), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right, Cursor = Cursors.Hand, Visible = Oturum.AdminMi };
         sil.Appearance.ForeColor = Renkler.Kirmizi;
         sil.Click += (_, _) => Sil();
 
         serit.Controls.AddRange(new Control[] { baslik, ekle, sil });
         serit.Resize += (_, _) =>
         {
-            ekle.Location = new Point(serit.Width - ekle.Width - 6, 8);
-            sil.Location = new Point(ekle.Left - sil.Width - 8, 8);
+            ekle.Location = new Point(serit.Width - ekle.Width - Px(6), Px(8));
+            sil.Location = new Point(ekle.Left - sil.Width - Px(8), Px(8));
         };
         return serit;
     }
@@ -180,13 +181,13 @@ public class YorumAnaliziSayfasi : SayfaBase
     {
         var kart = new Kart("Çekirdek Zekâ analizi");
 
-        _analizButonu = new SimpleButton { Text = "Yorumları analiz et", Dock = DockStyle.Top, Height = 38, Cursor = Cursors.Hand };
+        _analizButonu = new SimpleButton { Text = "Yorumları analiz et", Dock = DockStyle.Top, Height = Px(38), Cursor = Cursors.Hand };
         _analizButonu.Appearance.Font = Fontlar.Kalin;
         _analizButonu.Appearance.BackColor = Renkler.Turkuaz;
         _analizButonu.Appearance.ForeColor = Renkler.Lacivert;
         _analizButonu.Click += async (_, _) => await AnalizEtAsync();
 
-        _grafik = new XC.ChartControl { Dock = DockStyle.Top, Height = 210, BackColor = Renkler.Kart };
+        _grafik = new XC.ChartControl { Dock = DockStyle.Top, Height = Px(210), BackColor = Renkler.Kart };
         _grafik.BorderOptions.Visibility = DefaultBoolean.False;
         _grafik.Legend.Visibility = DefaultBoolean.True;
         _grafik.Legend.AlignmentHorizontal = XC.LegendAlignmentHorizontal.Center;
@@ -201,7 +202,7 @@ public class YorumAnaliziSayfasi : SayfaBase
             Dock = DockStyle.Fill,
             AutoSizeMode = LabelAutoSizeMode.None,
             AllowHtmlString = true,
-            Padding = new Padding(0, 10, 0, 0),
+            Padding = new Padding(0, Px(10), 0, 0),
             Text = "<color=#6B7280>Butona basınca Çekirdek Zekâ her yorumun duygusunu (olumlu / nötr / olumsuz) ve konusunu belirler, " +
                    "tüm yorumlardan artıları, eksikleri ve kısa bir özet çıkarır.</color>"
         };

@@ -8,6 +8,7 @@ using DonanimSatis.BLL.Modeller;
 using DonanimSatis.BLL.Servisler;
 using DonanimSatis.Entities.Concrete;
 using DonanimSatis.UI.Tema;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -106,9 +107,9 @@ public class SanalKasaSayfasi : SayfaBase
     public SanalKasaSayfasi()
     {
         var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(280)));
         govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 350));
+        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Px(350)));
         govde.Controls.Add(AdayPaneliOlustur(), 0, 0);
         govde.Controls.Add(CizimOlustur(), 1, 0);
         govde.Controls.Add(SagPanelOlustur(), 2, 0);
@@ -121,24 +122,24 @@ public class SanalKasaSayfasi : SayfaBase
 
     private Control UstSeritOlustur()
     {
-        var serit = new Panel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(6, 4, 6, 0) };
+        var serit = new Panel { Dock = DockStyle.Top, Height = Px(54), Padding = new Padding(Px(6), Px(4), Px(6), 0) };
 
-        var baslik = new LabelControl { Text = "Sanal Kasa", Location = new Point(6, 6) };
+        var baslik = new LabelControl { Text = "Sanal Kasa", Location = new Point(Px(6), Px(6)) };
         baslik.Appearance.Font = Fontlar.SayfaBaslik;
         baslik.Appearance.ForeColor = Renkler.Yazi;
 
-        var ipucu = new LabelControl { Text = "Bir yuvaya tıkla, soldan parçayı seç.", Location = new Point(150, 17) };
+        var ipucu = new LabelControl { Text = "Bir yuvaya tıkla, soldan parçayı seç.", Location = new Point(Px(150), Px(17)) };
         ipucu.Appearance.Font = Fontlar.Normal;
         ipucu.Appearance.ForeColor = Renkler.YaziSoluk;
 
-        _musteriTuru = new RadioGroup { Size = new Size(250, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        _musteriTuru = new RadioGroup { Size = new Size(Px(250), Px(34)), Anchor = AnchorStyles.Top | AnchorStyles.Right };
         _musteriTuru.Properties.Items.Add(new RadioGroupItem(0, "Kayıtlı müşteri"));
         _musteriTuru.Properties.Items.Add(new RadioGroupItem(1, "Perakende"));
         _musteriTuru.Properties.Columns = 2;
         _musteriTuru.EditValue = 0;
         _musteriTuru.SelectedIndexChanged += (_, _) => _musteri.Enabled = PerakendeMi == false;
 
-        _musteri = new LookUpEdit { Size = new Size(260, 32), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        _musteri = new LookUpEdit { Size = new Size(Px(260), Px(32)), Anchor = AnchorStyles.Top | AnchorStyles.Right };
         _musteri.Properties.DisplayMember = nameof(Musteri.AdSoyad);
         _musteri.Properties.ValueMember = nameof(Musteri.Id);
         _musteri.Properties.Columns.Add(new LookUpColumnInfo(nameof(Musteri.AdSoyad), "Müşteri"));
@@ -149,8 +150,8 @@ public class SanalKasaSayfasi : SayfaBase
         serit.Controls.AddRange(new Control[] { baslik, ipucu, _musteriTuru, _musteri });
         serit.Resize += (_, _) =>
         {
-            _musteri.Location = new Point(serit.Width - _musteri.Width - 6, 10);
-            _musteriTuru.Location = new Point(_musteri.Left - _musteriTuru.Width - 10, 9);
+            _musteri.Location = new Point(serit.Width - _musteri.Width - Px(6), Px(10));
+            _musteriTuru.Location = new Point(_musteri.Left - _musteriTuru.Width - Px(10), Px(9));
         };
         return serit;
     }
@@ -161,7 +162,7 @@ public class SanalKasaSayfasi : SayfaBase
     {
         _adayKarti = new Kart("Parçalar");
 
-        var bosalt = new HyperlinkLabelControl { Text = "Yuvayı boşalt", Padding = new Padding(0, 6, 4, 0), Cursor = Cursors.Hand };
+        var bosalt = new HyperlinkLabelControl { Text = "Yuvayı boşalt", Padding = new Padding(0, Px(6), Px(4), 0), Cursor = Cursors.Hand };
         bosalt.HyperlinkClick += (_, _) => { _kasa.Cikar(_seciliYuva); Ciz(); };
         _adayKarti.BaslikSagi.Controls.Add(bosalt);
 
@@ -170,9 +171,9 @@ public class SanalKasaSayfasi : SayfaBase
         _adayTablosu.MainView = _adaylar;
 
         _adaylar.OptionsTiles.Orientation = Orientation.Vertical;
-        _adaylar.OptionsTiles.ItemSize = new Size(226, 92);
-        _adaylar.OptionsTiles.IndentBetweenItems = 8;
-        _adaylar.OptionsTiles.Padding = new Padding(2);
+        _adaylar.OptionsTiles.ItemSize = new Size(Px(226), Px(92));
+        _adaylar.OptionsTiles.IndentBetweenItems = Px(8);
+        _adaylar.OptionsTiles.Padding = new Padding(Px(2));
         _adaylar.OptionsTiles.ItemPadding = new Padding(10, 8, 10, 8);
         _adaylar.Appearance.EmptySpace.BackColor = Renkler.Kart;
         _adaylar.Appearance.ItemNormal.BackColor = Color.White;
@@ -182,15 +183,15 @@ public class SanalKasaSayfasi : SayfaBase
 
         var resim = new TileViewItemElement { Column = _adaylar.Columns.AddVisible(nameof(AdaySatiri.Resim)) };
         resim.ImageAlignment = TileItemContentAlignment.Manual;
-        resim.ImageLocation = new Point(0, 4);
-        resim.ImageSize = new Size(48, 33);
+        resim.ImageLocation = new Point(0, Px(4));
+        resim.ImageSize = new Size(Px(48), Px(33));
         resim.ImageScaleMode = TileItemImageScaleMode.ZoomInside;
         _adaylar.TileTemplate.Add(resim);
 
-        AdayOgesi(nameof(AdaySatiri.Fiyat), new Point(58, 2), Fontlar.Kalin, Renkler.Yazi);
-        AdayOgesi(nameof(AdaySatiri.Ad), new Point(0, 46), Fontlar.Normal, Renkler.Yazi);
+        AdayOgesi(nameof(AdaySatiri.Fiyat), new Point(Px(58), Px(2)), Fontlar.Kalin, Renkler.Yazi);
+        AdayOgesi(nameof(AdaySatiri.Ad), new Point(0, Px(46)), Fontlar.Normal, Renkler.Yazi);
         var durumIndeksi = _adaylar.TileTemplate.Count; // eklenecek öğenin sırası
-        AdayOgesi(nameof(AdaySatiri.Durum), new Point(58, 22), Fontlar.KucukKalin, Renkler.Yazi);
+        AdayOgesi(nameof(AdaySatiri.Durum), new Point(Px(58), Px(22)), Fontlar.KucukKalin, Renkler.Yazi);
 
         // Her kartın durum yazısını kendi rengine boya (✓ yeşil, ! turuncu, ✕ kırmızı)
         _adaylar.ItemCustomize += (_, e) =>
@@ -203,7 +204,7 @@ public class SanalKasaSayfasi : SayfaBase
         _adaylar.FocusedRowChanged += (_, _) =>
             _adayAciklama.Text = (_adaylar.GetFocusedRow() as AdaySatiri)?.Degerlendirme.Mesaj ?? "";
 
-        _adayAciklama = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 8, 0, 0) };
+        _adayAciklama = new LabelControl { Dock = DockStyle.Bottom, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(8), 0, 0) };
         _adayAciklama.Appearance.Font = Fontlar.Kucuk;
         _adayAciklama.Appearance.ForeColor = Renkler.YaziSoluk;
         _adayAciklama.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
@@ -229,7 +230,7 @@ public class SanalKasaSayfasi : SayfaBase
 
     private Control CizimOlustur()
     {
-        var zemin = new Panel { Dock = DockStyle.Fill, BackColor = ColorTranslator.FromHtml("#1E293B"), Margin = new Padding(6), Padding = new Padding(8) };
+        var zemin = new Panel { Dock = DockStyle.Fill, BackColor = ColorTranslator.FromHtml("#1E293B"), Margin = new Padding(Px(6)), Padding = new Padding(Px(8)) };
 
         _cizim = new SvgImageBox
         {
@@ -260,14 +261,14 @@ public class SanalKasaSayfasi : SayfaBase
         var sag = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
 
         // Çekirdek Zekâ
-        var zeka = _zekaKarti = new Kart("Çekirdek Zekâ") { Dock = DockStyle.Top, Height = 168 };
+        var zeka = _zekaKarti = new Kart("Çekirdek Zekâ") { Dock = DockStyle.Top, Height = Px(168) };
         _zekaMesaji = new LabelControl { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, AllowHtmlString = true };
         _zekaMesaji.Appearance.Font = Fontlar.Normal;
         _zekaMesaji.Appearance.ForeColor = Renkler.Yazi;
         _zekaMesaji.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
         _zekaMesaji.Appearance.TextOptions.VAlignment = VertAlignment.Top;
 
-        var zekaButonlari = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 36, ColumnCount = 2, BackColor = Renkler.Kart };
+        var zekaButonlari = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = Px(36), ColumnCount = 2, BackColor = Renkler.Kart };
         zekaButonlari.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
         zekaButonlari.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
         _oneriyiTak = new SimpleButton { Text = "Öneriyi tak", Dock = DockStyle.Fill, Cursor = Cursors.Hand };
@@ -282,22 +283,22 @@ public class SanalKasaSayfasi : SayfaBase
         zekaButonlari.Controls.Add(_oneriyiTak, 0, 0);
         zekaButonlari.Controls.Add(_zekayaSor, 1, 0);
 
-        var kasayiBosalt = new HyperlinkLabelControl { Text = "Kasayı boşalt", Padding = new Padding(0, 6, 6, 0), Cursor = Cursors.Hand };
+        var kasayiBosalt = new HyperlinkLabelControl { Text = "Kasayı boşalt", Padding = new Padding(0, Px(6), Px(6), 0), Cursor = Cursors.Hand };
         kasayiBosalt.HyperlinkClick += (_, _) => { _kasa.Temizle(); _seciliYuva = YuvaTuru.Islemci; Ciz(); };
         zeka.BaslikSagi.Controls.Add(kasayiBosalt);
 
         zeka.Icerik.Controls.Add(_zekaMesaji);
         zeka.Icerik.Controls.Add(zekaButonlari);
 
-        var amblem = new SvgImageBox { SvgImage = SvgIkonlar.CekirdekZeka("#0F766E"), SizeMode = SvgImageSizeMode.Zoom, Size = new Size(22, 22), BackColor = Renkler.Kart, Margin = new Padding(0, 2, 4, 0) };
+        var amblem = new SvgImageBox { SvgImage = SvgIkonlar.CekirdekZeka("#0F766E"), SizeMode = SvgImageSizeMode.Zoom, Size = new Size(Px(22), Px(22)), BackColor = Renkler.Kart, Margin = new Padding(0, Px(2), Px(4), 0) };
         zeka.BaslikSagi.Controls.Add(amblem);
 
         // Güç tüketimi
-        var gucKarti = new Kart("Güç tüketimi") { Dock = DockStyle.Top, Height = 104 };
-        _gucCubugu = new ProgressBarControl { Dock = DockStyle.Top, Height = 20 };
+        var gucKarti = new Kart("Güç tüketimi") { Dock = DockStyle.Top, Height = Px(104) };
+        _gucCubugu = new ProgressBarControl { Dock = DockStyle.Top, Height = Px(20) };
         _gucCubugu.Properties.ShowTitle = true;
         _gucCubugu.CustomDisplayText += (_, e) => e.DisplayText = _gucBasligi;
-        _gucMetni = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, 6, 0, 0) };
+        _gucMetni = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, Padding = new Padding(0, Px(6), 0, 0) };
         _gucMetni.Appearance.Font = Fontlar.Kucuk;
         _gucMetni.Appearance.ForeColor = Renkler.YaziSoluk;
         _gucMetni.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
@@ -305,7 +306,7 @@ public class SanalKasaSayfasi : SayfaBase
         gucKarti.Icerik.Controls.Add(_gucCubugu);
 
         // Isı yükü ve soğutma
-        var isiKarti = new Kart("Isı yükü ve soğutma", "TDP'ye göre") { Dock = DockStyle.Top, Height = 216 };
+        var isiKarti = new Kart("Isı yükü ve soğutma", "TDP'ye göre") { Dock = DockStyle.Top, Height = Px(216) };
         _isiDegeri = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true };
         _isiDegeri.Appearance.Font = new Font("Segoe UI Semibold", 15f);
         _isiDegeri.Appearance.ForeColor = Renkler.Yazi;
@@ -316,7 +317,7 @@ public class SanalKasaSayfasi : SayfaBase
             UstSinir = UyumlulukServisi.YuksekIsiSiniri,
             Maksimum = 600
         };
-        _isiAyrinti = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, 4, 0, 0) };
+        _isiAyrinti = new LabelControl { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical, AllowHtmlString = true, Padding = new Padding(0, Px(4), 0, 0) };
         _isiAyrinti.Appearance.Font = Fontlar.Kucuk;
         _isiAyrinti.Appearance.ForeColor = Renkler.Yazi;
         _isiAyrinti.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
@@ -333,19 +334,19 @@ public class SanalKasaSayfasi : SayfaBase
         durumKarti.Icerik.Controls.Add(_durum);
 
         // Toplam ve satış
-        var alt = new Panel { Dock = DockStyle.Bottom, Height = 92, Padding = new Padding(6, 6, 6, 6) };
-        var toplamEtiketi = new LabelControl { Text = "Kasa toplamı", Location = new Point(8, 10) };
+        var alt = new Panel { Dock = DockStyle.Bottom, Height = Px(92), Padding = new Padding(Px(6), Px(6), Px(6), Px(6)) };
+        var toplamEtiketi = new LabelControl { Text = "Kasa toplamı", Location = new Point(Px(8), Px(10)) };
         toplamEtiketi.Appearance.ForeColor = Renkler.YaziSoluk;
-        _toplam = new LabelControl { Anchor = AnchorStyles.Top | AnchorStyles.Right, AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(200, 30) };
+        _toplam = new LabelControl { Anchor = AnchorStyles.Top | AnchorStyles.Right, AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(Px(200), Px(30)) };
         _toplam.Appearance.Font = new Font("Segoe UI Semibold", 17f);
         _toplam.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
-        _satisButonu = new SimpleButton { Text = "Satışı tamamla", Dock = DockStyle.Bottom, Height = 40, Cursor = Cursors.Hand };
+        _satisButonu = new SimpleButton { Text = "Satışı tamamla", Dock = DockStyle.Bottom, Height = Px(40), Cursor = Cursors.Hand };
         _satisButonu.Appearance.Font = new Font("Segoe UI Semibold", 11f);
         _satisButonu.Appearance.BackColor = Renkler.Lacivert;
         _satisButonu.Appearance.ForeColor = Color.White;
         _satisButonu.Click += (_, _) => SatisYap();
         alt.Controls.AddRange(new Control[] { toplamEtiketi, _toplam, _satisButonu });
-        alt.Resize += (_, _) => _toplam.Location = new Point(alt.Width - _toplam.Width - 8, 2);
+        alt.Resize += (_, _) => _toplam.Location = new Point(alt.Width - _toplam.Width - Px(8), Px(2));
 
         sag.Controls.Add(durumKarti);
         sag.Controls.Add(alt);
@@ -495,7 +496,7 @@ public class SanalKasaSayfasi : SayfaBase
     /// </summary>
     private void ZekaMesajiniHazirla(UyumlulukSonucu sonuc)
     {
-        _zekaKarti.Height = 168; // yapay zeka yorumu için büyütülmüşse eski hâline dön
+        _zekaKarti.Height = Px(168); // yapay zeka yorumu için büyütülmüşse eski hâline dön
         _zekayaSor.Enabled = !_kasa.BosMu;
         _oneri = null;
         string mesaj;
@@ -566,7 +567,7 @@ public class SanalKasaSayfasi : SayfaBase
         try
         {
             var yorum = await _zeka.KasaYorumlaAsync(_kasa);
-            _zekaKarti.Height = 300;
+            _zekaKarti.Height = Px(300);
             _zekaMesaji.Text = yorum.Replace("<", "‹").Replace(">", "›"); // HTML etiketi sanılmasın
         }
         catch (Exception ex)

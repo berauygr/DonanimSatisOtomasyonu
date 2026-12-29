@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using static DonanimSatis.UI.Tema.Olcek;
 
 namespace DonanimSatis.UI.Sayfalar;
 
@@ -17,7 +18,7 @@ public abstract class SayfaBase : XtraUserControl
     protected SayfaBase()
     {
         Dock = DockStyle.Fill;
-        Padding = new Padding(12, 10, 12, 10);
+        Padding = new Padding(Px(12), Px(10), Px(12), Px(10));
     }
 
     /// <summary>Sayfa her ekrana geldiğinde çağrılır; veriyi güncel hâliyle yükler.</summary>

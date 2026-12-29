@@ -12,6 +12,8 @@ public static class KategoriCizimi
 
     public static Image Getir(string kategori, int genislik = 64, int yukseklik = 44)
     {
+        genislik = Olcek.Px(genislik);
+        yukseklik = Olcek.Px(yukseklik);
         var anahtar = (kategori, genislik, yukseklik);
         if (Onbellek.TryGetValue(anahtar, out var resim))
             return resim;
